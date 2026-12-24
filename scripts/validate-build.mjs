@@ -261,6 +261,19 @@ for (const phrase of [
   assert(home.includes(phrase), `Homepage is missing required content: ${phrase}`);
 }
 for (const phrase of [
+  'action="https://formsubmit.co/i@garyvirk.com"',
+  'enctype="multipart/form-data"',
+  'name="name"',
+  'name="email"',
+  'name="message"',
+  'name="attachment"',
+  'name="_honey"',
+  'name="_next" value="https://garyvirk.com/message-sent.html"',
+  "Do not include passwords or sensitive personal information"
+]) {
+  assert(home.includes(phrase), `Homepage contact form is missing: ${phrase}`);
+}
+for (const phrase of [
   "more than three years",
   "Bluum",
   "IT Systems &amp; Network Administration",

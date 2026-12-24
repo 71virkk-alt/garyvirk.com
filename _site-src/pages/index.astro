@@ -1,5 +1,6 @@
 ---
 import Certifications from "../components/Certifications.astro";
+import ContactForm from "../components/ContactForm.astro";
 import Facts from "../components/Facts.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import SkillsTable from "../components/SkillsTable.astro";
@@ -86,13 +87,17 @@ const facts = [
     </section>
 
     <section class="wrap section contact" id="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">Hiring for IT support or networking? Email me.</h2>
+      <div>
+      <h2 id="contact-title">Hiring for IT support or networking? Get in touch.</h2>
+      <p class="intro">Send a message here, or email me directly.</p>
       <div class="row">
         <a class="pill solid" href={`mailto:${profile.email}`}>{profile.email}</a>
         <button class="pill" type="button" data-copy-email={profile.email}>Copy address</button>
         <a class="pill" href={profile.linkedin}>LinkedIn</a>
       </div>
       <p class="small dim" role="status" data-copy-status></p>
+      </div>
+      <ContactForm />
     </section>
   </main>
 </BaseLayout>
