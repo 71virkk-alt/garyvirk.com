@@ -1,362 +1,98 @@
 ---
-import mobilePortrait from "../../assets/gary-virk-portrait.webp?url";
+import Certifications from "../components/Certifications.astro";
+import Facts from "../components/Facts.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import SkillsTable from "../components/SkillsTable.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { capabilities, education, experience, profile } from "../data/site";
-import { flagshipProjects, supportingProjects } from "../data/projects";
-import "../styles/portrait-home.css";
+import portrait from "../../assets/gary-virk-portrait.webp";
+import { featuredLab, rowLabs, sideLabs } from "../data/case-copy";
+import { education, experience, profile } from "../data/site";
 
-const homepageSupportingSlugs = [
-  "endpoint-deployment-rollback",
-  "dhcp-failure-isolation",
-  "smb-share-access",
-  "packet-triage-library"
+const job = experience[0];
+const school = education[0];
+const facts = [
+  { label: "Last role", value: `${job.role}, ${job.period}` },
+  { label: "Worked at", value: "Cummins in Mississauga, for Dell Canada" },
+  { label: "Certified", value: "CCNA, CompTIA A+, Network+, and CIOS" },
+  { label: "Diploma", value: `${school.program}, ${school.school}` }
 ];
-const homepageSupportingProjects = homepageSupportingSlugs.flatMap((slug) => {
-  const project = supportingProjects.find((candidate) => candidate.slug === slug);
-  return project ? [project] : [];
-});
 ---
 
-<BaseLayout
-  title={`Gary Virk | ${profile.role}`}
-  description="Gary Virk is an IT specialist in Mississauga with hands-on experience across endpoints, hardware, deployments, ticket documentation, and network troubleshooting."
-  bodyClass="profile-page"
-  themeColor="#080a0c"
-  colorScheme="dark"
->
-  <header class="profile-header">
-    <a class="profile-brand" href="#about" aria-label="Gary Virk, about">
-      <strong>Gary Virk</strong>
-    </a>
-    <nav class="profile-nav" aria-label="Primary navigation">
-      <a href="/work.html">Work</a>
-      <a href="#experience">Experience</a>
-      <a href="/resume.html">Résumé</a>
-      <a href="#contact">Contact</a>
-    </nav>
-    <a class="header-email" href={`mailto:${profile.email}`}>Email me <span aria-hidden="true">↗</span></a>
-  </header>
-
+<BaseLayout>
   <main id="main">
-    <section class="profile-hero" id="about" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="hero-role">{profile.name} · {profile.role}</p>
-        <h1 id="hero-title">{profile.focus}</h1>
-        <p class="hero-story">{profile.introduction}</p>
-
-        <div class="hero-actions">
-          <a class="profile-button profile-button--light" href="/work.html">
-            View case studies <span aria-hidden="true">↗</span>
-          </a>
-          <a class="profile-button profile-button--quiet" href="/resume.html">
-            View résumé <span aria-hidden="true">→</span>
-          </a>
+    <div class="hero wrap">
+      <div>
+        <h1>I’m Gary Virk, an IT specialist for Windows endpoints and networks.</h1>
+        <p class="intro">
+          I’m based in {profile.shortLocation}. I spent more than two and a half years on site keeping laptops, desktops, and
+          connections working. My labs take a deliberate fault from the first symptom to
+          the retest, with the evidence published.
+        </p>
+        <div class="row">
+          <a class="pill solid" href="/work.html">See my work</a>
+          <a class="pill" href="/resume.html">Read my resume</a>
         </div>
-
-        <dl class="hero-facts">
-          <div>
-            <dt>Location</dt>
-            <dd>{profile.shortLocation}</dd>
-          </div>
-          <div>
-            <dt>Background</dt>
-            <dd>Field service and end-user support</dd>
-          </div>
-          <div>
-            <dt>Focus</dt>
-            <dd>Windows endpoints and networks</dd>
-          </div>
-        </dl>
       </div>
+      <img class="portrait" src={portrait.src} width={portrait.width} height={portrait.height} alt="Black-and-white portrait of Gary Virk" fetchpriority="high" />
+    </div>
 
-      <figure class="hero-portrait" data-portrait>
-        <img
-          src={mobilePortrait}
-          alt="Black-and-white portrait of Gary Virk"
-          width="900"
-          height="1350"
-          loading="eager"
-          decoding="async"
-          fetchpriority="high"
-        />
-        <span class="portrait-light" aria-hidden="true"></span>
-      </figure>
-    </section>
+    <div class="wrap home-facts"><Facts items={facts} label="At a glance" /></div>
 
-    <section class="profile-section selected-work" id="work" aria-labelledby="work-title">
-      <div class="section-heading">
-        <p class="section-index">Selected work</p>
+    <section class="wrap section" id="work" aria-labelledby="work-title">
+      <div class="head">
         <div>
-          <h2 id="work-title">How I troubleshoot and verify a fix.</h2>
-          <p>
-            Each case shows the fault, the check that narrowed it down, the correction,
-            and a separate retest. Private details are removed from the published lab
-            output.
-          </p>
+          <h2 id="work-title">Selected labs</h2>
+          <p class="dim">Each page shows the fault, the check that found it, the fix, and the retest.</p>
         </div>
+        <a class="link" href="/work.html">All work</a>
       </div>
-
-      <div class="flagship-grid">
-        {
-          flagshipProjects.map((project) => (
-            <article class="project-card">
-              <div class="project-preview">
-                <span class="project-preview-label">{project.evidence[0]?.src ? "Lab topology" : "Selected lab output"}</span>
-                {project.evidence[0]?.src ? (
-                  <img src={project.evidence[0].src} alt={project.evidence[0].alt ?? project.evidence[0].title} loading="lazy" width="800" height="400" />
-                ) : (
-                  <pre><code>{project.evidence[0]?.excerpt}</code></pre>
-                )}
-              </div>
-              <div class="project-card-meta">
-                <span>{project.number}</span>
-                <p>{project.status.execution}</p>
-              </div>
-              <h3>{project.title}</h3>
-              <p>{project.summary}</p>
-              <strong>{project.employerValue}</strong>
-              <a href={`/work/${project.slug}.html`}>
-                Read the case <span aria-hidden="true">↗</span>
-              </a>
-            </article>
-          ))
-        }
+      <div class="grid lead-grid">
+        <ProjectCard slug={featuredLab} large />
+        <div class="stack">{sideLabs.map((slug) => <ProjectCard slug={slug} summary={false} />)}</div>
       </div>
+      <div class="grid four" style="margin-top:64px">{rowLabs.map((slug) => <ProjectCard slug={slug} summary={false} />)}</div>
+    </section>
 
-      <div class="supporting-row">
-        <p>Supporting labs</p>
-        {
-          homepageSupportingProjects.map((project) => (
-            <a href={`/work/${project.slug}.html`}>
-              <span>{project.number}</span>
-              <strong>{project.title}</strong>
-              <i aria-hidden="true">↗</i>
-            </a>
-          ))
-        }
-        <a href="/work.html">
-          <span>All</span>
-          <strong>View all work</strong>
-          <i aria-hidden="true">→</i>
-        </a>
+    <section class="wrap section split" id="experience" aria-labelledby="experience-title">
+      <h2 id="experience-title">Experience</h2>
+      <div>
+        <div class="entry job">
+          <h3>{job.role}</h3>
+          <p class="dim">{job.company}<br />{job.assignment}<br />{job.location}, {job.period}</p>
+          <ul class="rows">{job.highlights.map((line) => <li>{line}</li>)}</ul>
+        </div>
       </div>
     </section>
 
-    <section class="profile-section experience-section" id="experience" aria-labelledby="experience-title">
-      <div class="section-heading">
-        <p class="section-index">Experience</p>
-        <div>
-          <h2 id="experience-title">On-site IT support.</h2>
-          <p>
-            My on-site work has included Windows endpoints, Dell hardware, software,
-            deployments, ServiceNow records, and device-level connectivity problems.
-          </p>
+    <section class="wrap section split" aria-labelledby="education-title">
+      <h2 id="education-title">Education</h2>
+      <div>
+        <div class="entry">
+          <h3>{school.program}</h3>
+          <p class="dim">{school.credential}, {school.school}, {school.location}</p>
+          <p style="margin-top:16px">{school.detail}</p>
         </div>
-      </div>
-
-      <div class="experience-list">
-        {
-          experience.map((job) => (
-            <article>
-              <div class="experience-title">
-                <h3>{job.role}</h3>
-                <p>
-                  {job.company}
-                  {job.assignment && <span> · {job.assignment}</span>}
-                </p>
-              </div>
-              <p class="experience-period">{job.period}<br />{job.location}</p>
-              <p>{job.summary}</p>
-            </article>
-          ))
-        }
-      </div>
-
-      <div class="education-strip">
-        <p>Education</p>
-        {
-          education.map((item) => (
-            <div>
-              <strong>{item.program}</strong>
-              <span>{item.school} · {item.location}</span>
-            </div>
-          ))
-        }
       </div>
     </section>
 
-    <section class="profile-section skills-section" id="skills" aria-labelledby="skills-title">
-      <div class="section-heading">
-        <p class="section-index">Skills</p>
-        <div>
-          <h2 id="skills-title">Tools and systems.</h2>
-          <p>
-            This list combines hands-on support work, formal training, and skills
-            demonstrated in the labs on this site.
-          </p>
-        </div>
-      </div>
-
-      <div class="skills-grid">
-        {
-          capabilities.map((capability) => (
-            <article>
-              <span>{capability.number}</span>
-              <h3>{capability.title}</h3>
-              <p>{capability.description}</p>
-            </article>
-          ))
-        }
-      </div>
+    <section class="wrap section split" aria-labelledby="certifications-title">
+      <h2 id="certifications-title">Certifications</h2>
+      <Certifications />
     </section>
 
-    <section class="contact-section" id="contact" aria-labelledby="contact-title">
-      <p class="section-index">Contact</p>
-      <div class="contact-intro">
-        <div class="contact-copy">
-          <h2 id="contact-title">Have an IT support or networking role in mind?</h2>
-          <p>
-            I’m based in Mississauga, Ontario. Use the form below or email me directly
-            about IT support and networking roles.
-          </p>
-        </div>
+    <section class="wrap section split" aria-labelledby="skills-title">
+      <h2 id="skills-title">Skills</h2>
+      <SkillsTable />
+    </section>
 
-        <div class="contact-recipient">
-          <p>To</p>
-          <div class="contact-actions">
-            <a class="contact-email" href={`mailto:${profile.email}`}>
-              <span>Email me directly</span>
-              <strong>{profile.email}</strong>
-            </a>
-            <button class="copy-email" type="button" data-copy-email={profile.email}>
-              Copy
-            </button>
-          </div>
-          <span class="copy-status" data-copy-status aria-live="polite"></span>
-        </div>
-
-        <nav class="contact-links" aria-label="Contact links">
-          <a href={profile.linkedin} rel="me noopener">LinkedIn <span aria-hidden="true">↗</span></a>
-          <a href="/resume.html">Résumé <span aria-hidden="true">↗</span></a>
-          <a href="/work.html">Selected work <span aria-hidden="true">↗</span></a>
-        </nav>
+    <section class="wrap section contact" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Hiring for IT support or networking? Email me.</h2>
+      <div class="row">
+        <a class="pill solid" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <button class="pill" type="button" data-copy-email={profile.email}>Copy address</button>
+        <a class="pill" href={profile.linkedin}>LinkedIn</a>
       </div>
-
-      <form
-        class="contact-form"
-        action={`https://formsubmit.co/${profile.email}`}
-        method="POST"
-        enctype="multipart/form-data"
-        data-contact-form
-      >
-        <input type="hidden" name="_subject" value="New message from garyvirk.com" />
-        <input type="hidden" name="_next" value="https://garyvirk.com/message-sent.html" />
-        <input type="hidden" name="_template" value="table" />
-        <input type="hidden" name="_url" value="https://garyvirk.com/#contact" />
-        <label class="contact-honey" aria-hidden="true">
-          Website
-          <input type="text" name="_honey" tabindex="-1" autocomplete="off" />
-        </label>
-
-        <div class="contact-form-heading">
-          <p>Message</p>
-          <span>Required fields are marked.</span>
-        </div>
-
-        <p class="contact-form-status" data-contact-form-status aria-live="polite"></p>
-
-        <div class="contact-form-grid">
-          <label class="contact-field">
-            <span>First name <i>Required</i></span>
-            <input
-              type="text"
-              name="first_name"
-              autocomplete="given-name"
-              maxlength="60"
-              required
-            />
-          </label>
-
-          <label class="contact-field">
-            <span>Last name <i>Required</i></span>
-            <input
-              type="text"
-              name="last_name"
-              autocomplete="family-name"
-              maxlength="60"
-              required
-            />
-          </label>
-
-          <label class="contact-field contact-field--full">
-            <span>Your email <i>Required</i></span>
-            <input
-              type="email"
-              name="email"
-              autocomplete="email"
-              inputmode="email"
-              maxlength="160"
-              required
-            />
-          </label>
-
-          <label class="contact-field contact-field--full">
-            <span>Message <i>Required</i></span>
-            <textarea
-              name="message"
-              rows="6"
-              minlength="20"
-              maxlength="2000"
-              aria-describedby="message-count"
-              required
-              data-contact-message
-            ></textarea>
-            <small id="message-count" data-contact-message-count>0 / 2000</small>
-          </label>
-
-          <label class="contact-field contact-field--full contact-file">
-            <span>Attachment <i>Optional</i></span>
-            <input
-              type="file"
-              name="attachment"
-              accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,image/png,image/jpeg"
-              aria-describedby="attachment-help attachment-status"
-              data-contact-file
-            />
-            <small id="attachment-help">PDF, DOC, DOCX, TXT, PNG, or JPG. Maximum 10 MB.</small>
-            <small id="attachment-status" data-contact-file-status aria-live="polite"></small>
-          </label>
-        </div>
-
-        <div class="contact-form-footer">
-          <p class="contact-privacy">
-            This form is processed by FormSubmit. For a direct message, email
-            {` ${profile.email}`}. Do not include passwords or sensitive personal
-            information.
-            <a href="https://formsubmit.co/privacy.pdf" rel="noopener noreferrer">
-              Privacy details <span aria-hidden="true">↗</span>
-            </a>
-          </p>
-          <button class="contact-submit" type="submit" data-contact-submit>
-            <span data-contact-submit-label>Send message</span>
-            <i aria-hidden="true">↗</i>
-          </button>
-        </div>
-
-        <a
-          class="contact-form-fallback"
-          href={`mailto:${profile.email}`}
-          data-contact-fallback
-          hidden
-        >
-          Open this message in your email app <span aria-hidden="true">↗</span>
-        </a>
-        <p class="contact-fallback-note" data-contact-fallback-note hidden></p>
-      </form>
-
-      <p class="contact-signoff">Gary Virk · Mississauga, Ontario, Canada</p>
+      <p class="small dim" role="status" data-copy-status></p>
     </section>
   </main>
-
-  <script src="../scripts/portrait-home.ts"></script>
 </BaseLayout>

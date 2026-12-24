@@ -1,0 +1,25 @@
+---
+import { getCopy } from "../data/case-copy";
+import { skills } from "../data/site";
+---
+
+<table class="skills">
+  <thead>
+    <tr><th scope="col">Skill</th><th scope="col">Where I’ve used it</th></tr>
+  </thead>
+  <tbody>
+    {skills.map((skill) => (
+      <tr>
+        <th scope="row">{skill.name}</th>
+        <td>
+          <ul>
+            {skill.onSite && <li>On site at Cummins</li>}
+            {skill.labs?.map((slug) => (
+              <li><span class="dim">Lab: </span><a class="link" href={`/work/${slug}.html`}>{getCopy(slug).title}</a></li>
+            ))}
+          </ul>
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>

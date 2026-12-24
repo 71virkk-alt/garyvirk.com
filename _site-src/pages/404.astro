@@ -1,19 +1,16 @@
 ---
-import SiteHeader from "../components/SiteHeader.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout
-  title="Page not found | Gary Virk"
-  description="The requested page could not be found."
-  canonicalPath="/404.html"
-  bodyClass="not-found-page"
->
-  <SiteHeader compact />
-  <main class="not-found shell" id="main">
-    <p class="eyebrow">404 · Page not found</p>
-    <h1>This path ends here.</h1>
-    <p>The page may have moved, or the work is not ready to publish yet.</p>
-    <a class="button button--ink" href="/">Return home <span aria-hidden="true">←</span></a>
+<BaseLayout title="Page not found | Gary Virk" description="The requested page could not be found." canonicalPath="/404.html" noIndex>
+  <main id="main" class="page">
+    <div class="wrap open">
+      <h1>Page not found</h1>
+      <p class="lede">The page may have moved. The work page lists everything that is published.</p>
+      <div class="row" style="margin-top:32px">
+        <a class="pill solid" href="/work.html">See all work</a>
+        <a class="pill" href="/">Go to the homepage</a>
+      </div>
+    </div>
   </main>
 </BaseLayout>

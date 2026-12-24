@@ -1,0 +1,21 @@
+---
+import Cover from "./Cover.astro";
+import Title from "./Title.astro";
+import { getCopy } from "../data/case-copy";
+
+interface Props {
+  slug: string;
+  large?: boolean;
+  summary?: boolean;
+  heading?: "h2" | "h3";
+}
+const { slug, large = false, summary = true } = Astro.props;
+const copy = getCopy(slug);
+---
+
+<a class:list={["card", { large }]} href={`/work/${slug}.html`}>
+  <Cover slug={slug} />
+  <h3><Title text={copy.title} /></h3>
+  {summary && <p class="dim">{copy.summary}</p>}
+  <p class="meta small">{copy.tools}</p>
+</a>

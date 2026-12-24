@@ -1,0 +1,18 @@
+---
+import { keyLines } from "../data/case-copy";
+
+interface Props {
+  id: string;
+  text: string;
+}
+const { id, text } = Astro.props;
+const keys = keyLines[id] ?? [];
+const lines = text.split("\n").map((line, index, all) => ({
+  text: index < all.length - 1 ? `${line}\n` : line,
+  key: keys.includes(line),
+  // Wrapped text hangs two characters inside the line it belongs to.
+  hang: `--hang:${line.search(/\S|$/) + 2}ch`
+}));
+---
+
+<pre class:list={["out", { keyed: keys.length > 0 }]}><code>{lines.map((line) => line.key ? <mark style={line.hang}>{line.text}</mark> : <span style={line.hang}>{line.text}</span>)}</code></pre>

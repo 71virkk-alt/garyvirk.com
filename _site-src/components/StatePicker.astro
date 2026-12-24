@@ -1,0 +1,52 @@
+---
+import type { ProjectVisualization, VisualizationNodeState } from "../data/projects";
+
+interface Props {
+  slug: string;
+  view: ProjectVisualization;
+}
+const { slug, view } = Astro.props;
+const words: Record<VisualizationNodeState, string> = {
+  normal: "OK",
+  failed: "Failed",
+  changed: "Changed",
+  unknown: "No result"
+};
+// Open on the first state that shows a fault.
+const first = Math.max(
+  0,
+  view.states.findIndex((state) => Object.values(state.nodeStates).includes("failed"))
+);
+---
+
+<fieldset class="states" data-state-picker>
+  <legend class="dim">Choose a state to see where the request stops.</legend>
+  {view.states.map((state, index) => (
+    <>
+      <input type="radio" name={`${slug}-state`} id={`${slug}-${state.id}`} checked={index === first} />
+      <label for={`${slug}-${state.id}`}>{state.label}</label>
+    </>
+  ))}
+  {view.states.map((state) => (
+    <div class="panel">
+      <p>{state.summary}</p>
+      <ol class="path">
+        {view.nodes.map((node) => {
+          const status = state.nodeStates[node.id] ?? "unknown";
+          return (
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true" class={`is-${status}`} fill="none" stroke="currentColor" stroke-width="2">
+                {status === "normal" && <circle cx="12" cy="12" r="6" fill="currentColor" stroke="none" />}
+                {status === "failed" && <path d="M6 6l12 12M18 6L6 18" stroke-width="3" />}
+                {status === "changed" && <circle cx="12" cy="12" r="6.5" stroke-width="3" />}
+                {status === "unknown" && <circle cx="12" cy="12" r="7" stroke-dasharray="2 3.5" opacity=".7" />}
+              </svg>
+              <span>{node.label}<br /><span class="dim small">{node.detail}</span></span>
+              <span class:list={["small", `is-${status}`]}>{words[status]}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  ))}
+</fieldset>

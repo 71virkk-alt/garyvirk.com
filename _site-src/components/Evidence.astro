@@ -1,0 +1,38 @@
+---
+import type { EvidenceArtifact } from "../data/projects";
+import Output from "./Output.astro";
+
+interface Props {
+  item: EvidenceArtifact;
+  guide?: boolean;
+}
+const { item, guide = false } = Astro.props;
+const origin = guide
+  ? "Example, not captured output"
+  : item.origin === "captured"
+    ? "Captured in the lab"
+    : "Prepared from the lab records";
+const numbered = guide && Boolean(item.items?.every((entry) => /^\d+$/.test(entry.label)));
+const isShot = Boolean(item.src?.endsWith(".png"));
+---
+
+<article class:list={["record", { shot: isShot }]} id={`evidence-${item.id}`}>
+  <h3>{item.title}</h3>
+  <p class="dim">{item.caption}</p>
+  {item.src ? (
+    <a href={item.src}><img src={item.src} alt={item.alt ?? ""} width={item.width} height={item.height} loading="lazy" decoding="async" /></a>
+  ) : numbered ? (
+    <ol class="steps" style="margin-top:16px">{item.items?.map((step) => <li><span>{step.value}</span></li>)}</ol>
+  ) : guide && item.items?.length ? (
+    <dl class="pairs">
+      {item.items.map((pair) => (
+        <div><dt>{pair.label}</dt><dd>{pair.value}</dd></div>
+      ))}
+    </dl>
+  ) : item.excerpt ? (
+    <Output id={item.id} text={item.excerpt} />
+  ) : null}
+  <p class="from small dim">
+    {origin}{item.download && <>. <a class="link" href={item.download}>Open the {isShot ? "image" : "full record"}</a></>}
+  </p>
+</article>

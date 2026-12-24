@@ -1,24 +1,18 @@
 ---
-import { profile } from "../data/site";
-
 interface Props {
-  compact?: boolean;
+  current?: "work" | "resume";
 }
-
-const { compact = false } = Astro.props;
+const { current } = Astro.props;
 ---
 
-<header class:list={["site-header", { "site-header--compact": compact }]} data-site-header>
-  <a class="brand" href="/" aria-label="Gary Virk, home">
-    <span class="brand-copy">
-      <span class="brand-name">{profile.name}</span>
-      <span class="brand-discipline">{profile.role}</span>
-    </span>
-  </a>
-
-  <nav class="header-actions" aria-label={compact ? "Résumé navigation" : "Primary navigation"}>
-    <a class="nav-link" href="/">Home</a>
-    <a class="nav-link" href="/work.html">Work</a>
-    <a class="button button--small button--ink" href={`mailto:${profile.email}`}>Email Gary</a>
-  </nav>
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="/">Gary Virk</a>
+    <nav aria-label="Main">
+      <a href="/work.html" aria-current={current === "work" ? "page" : undefined}>Work</a>
+      <a class="wide" href="/#experience">Experience</a>
+      <a href="/resume.html" aria-current={current === "resume" ? "page" : undefined}>Resume</a>
+    </nav>
+    <a class="pill solid" href="/#contact">Contact</a>
+  </div>
 </header>

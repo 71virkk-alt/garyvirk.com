@@ -1,120 +1,90 @@
 ---
-import SiteHeader from "../components/SiteHeader.astro";
+import Certifications from "../components/Certifications.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import {
-  capabilities,
-  education,
-  experience,
-  profile
-} from "../data/site";
-import { flagshipProjects } from "../data/projects";
+import { getCopy } from "../data/case-copy";
+import { education, experience, profile } from "../data/site";
+
+const job = experience[0];
+const school = education[0];
+const labs = ["network-access-control", "windows-endpoint-readiness", "dhcp-failure-isolation", "smb-share-access", "endpoint-deployment-rollback"];
+const skillGroups = [
+  { name: "Endpoints", items: "Windows, Microsoft Office, imaging and deployment, Dell laptops, desktops, and workstations, peripherals" },
+  { name: "Networking", items: "TCP/IP, DNS, DHCP, VLANs, routing and switching, Cisco access lists, Wi-Fi, packet capture" },
+  { name: "Support work", items: "ServiceNow tickets, incident notes, handoffs, escalation" },
+  { name: "Tools", items: "PowerShell, Python, Wireshark and TShark, Nmap, Packet Tracer, OpenSSL, OpenSSH, Samba, Nginx, Docker" }
+];
 ---
 
 <BaseLayout
-  title={`Résumé | ${profile.name} | ${profile.role}`}
-  description={`${profile.name}'s print-friendly web résumé covering on-site IT support, Windows endpoints, ticket handling, and network troubleshooting.`}
+  title="Resume | Gary Virk"
+  description="Resume of Gary Virk, an IT specialist in Mississauga, Ontario. On-site endpoint support experience, Cisco CCNA, and a networking diploma."
   canonicalPath="/resume.html"
-  bodyClass="resume-page"
+  bodyClass="resume"
+  current="resume"
 >
-  <SiteHeader compact />
-
-  <main class="resume-main" id="main">
-    <div class="resume-toolbar shell">
-      <p>Web résumé · print-friendly</p>
-      <div>
-        <button class="text-link" type="button" data-print>Print or save as PDF</button>
-        <a class="button button--ink button--small" href={`mailto:${profile.email}`}>
-          Email Gary <span aria-hidden="true">↗</span>
-        </a>
+  <main id="main" class="page">
+    <div class="wrap open">
+      <h1>Gary Virk</h1>
+      <p class="lede">{profile.role}, {profile.shortLocation}</p>
+      <p class="print-only">{profile.email}, garyvirk.com, linkedin.com/in/gary-virk</p>
+      <div class="row">
+        <button class="pill solid" type="button" data-print>Print or save as PDF</button>
+        <a class="pill" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <a class="pill" href={profile.linkedin}>LinkedIn</a>
       </div>
     </div>
 
-    <article class="resume-sheet">
-      <header class="resume-hero">
-        <div>
-          <p class="eyebrow">Résumé</p>
-          <h1>{profile.name}</h1>
-          <p class="resume-role">{profile.role}</p>
-        </div>
-        <address>
-          {profile.location}<br />
-          <a href={`mailto:${profile.email}`}>{profile.email}</a><br />
-          <a href={profile.linkedin} rel="noopener">linkedin.com/in/gary-virk</a><br />
-          <a href="https://garyvirk.com">garyvirk.com</a>
-        </address>
-      </header>
+    <section class="wrap split" aria-labelledby="r-summary">
+      <h2 id="r-summary">Summary</h2>
+      <p>
+        More than two and a half years of on-site support for Windows computers, Dell hardware, software, and
+        connectivity. CCNA certified, with a networking diploma and documented labs in DNS, DHCP, access
+        lists, file shares, and software deployment.
+      </p>
+    </section>
 
-      <section class="resume-section" aria-labelledby="resume-summary">
-        <h2 id="resume-summary">Summary</h2>
-        <p>{profile.summary}</p>
-      </section>
+    <section class="wrap split job" aria-labelledby="r-experience">
+      <h2 id="r-experience">Experience</h2>
+      <div>
+        <h3>{job.role}</h3>
+        <p class="dim">{job.company}<br />{job.assignment}<br />{job.location}, {job.period}</p>
+        <ul class="rows">{job.highlights.map((line) => <li>{line}</li>)}</ul>
+      </div>
+    </section>
 
-      <section class="resume-section" aria-labelledby="resume-experience">
-        <h2 id="resume-experience">Experience</h2>
-        <div class="resume-section-content">
-          {
-            experience.map((job) => (
-              <article class="resume-job">
-                <header>
-                  <div>
-                    <h3>{job.role}</h3>
-                    <p>
-                      {job.company}
-                      {job.assignment && <span> · {job.assignment}</span>}
-                      {" · "}{job.location}
-                    </p>
-                  </div>
-                  <p>{job.period}</p>
-                </header>
-                <ul>
-                  {job.highlights.map((highlight) => <li>{highlight}</li>)}
-                </ul>
-              </article>
-            ))
-          }
+    <section class="wrap split" aria-labelledby="r-education">
+      <h2 id="r-education">Education</h2>
+      <div>
+        <div class="entry">
+          <h3>{school.program}</h3>
+          <p class="dim">{school.credential}, {school.school}, {school.location}</p>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="resume-section" aria-labelledby="resume-skills">
-        <h2 id="resume-skills">Core skills</h2>
-        <div class="resume-section-content resume-skills">
-          {capabilities.map((capability) => (
-            <div>
-              <h3>{capability.title}</h3>
-              <p>{capability.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+    <section class="wrap split" aria-labelledby="r-certifications">
+      <h2 id="r-certifications">Certifications</h2>
+      <Certifications />
+    </section>
 
-      <section class="resume-section" aria-labelledby="resume-education">
-        <h2 id="resume-education">Education</h2>
-        <div class="resume-section-content resume-education">
-          {
-            education.map((item) => (
-              <div>
-                <h3>{item.school} · {item.location}</h3>
-                <p>{item.program}</p>
-              </div>
-            ))
-          }
-        </div>
-      </section>
+    <section class="wrap split" aria-labelledby="r-skills">
+      <h2 id="r-skills">Skills</h2>
+      <dl class="pairs">{skillGroups.map((group) => <div><dt>{group.name}</dt><dd>{group.items}</dd></div>)}</dl>
+    </section>
 
-      <section class="resume-section" aria-labelledby="resume-projects">
-        <h2 id="resume-projects">Selected projects</h2>
-        <div class="resume-section-content resume-projects">
-          {
-            flagshipProjects.map((project) => (
-              <article>
-                <h3>{project.title}</h3>
-                <p>{project.employerValue}</p>
-                <a href={`/work/${project.slug}.html`}>Read the case</a>
-              </article>
-            ))
-          }
-        </div>
-      </section>
-    </article>
+    <section class="wrap split" aria-labelledby="r-labs">
+      <h2 id="r-labs">Selected labs</h2>
+      <ul class="rows">
+        {labs.map((slug) => {
+          const copy = getCopy(slug);
+          return (
+            <li>
+              <a class="link" href={`/work/${slug}.html`}>{copy.title}</a>
+              <p class="small dim" style="margin-top:4px">{copy.summary}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   </main>
 </BaseLayout>

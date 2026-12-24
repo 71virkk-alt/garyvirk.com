@@ -1,5 +1,11 @@
+// "documented" means the owner holds the record (for example a certificate) and
+// its dates are known. "self-reported" means it is listed
+// without having been checked with the issuer. "owner-attested" items stay off
+// the public pages.
 export type VerificationState =
   | "verified"
+  | "documented"
+  | "self-reported"
   | "owner-attested"
   | "lab-demonstrated"
   | "source-cited"
@@ -23,9 +29,7 @@ export const profile = {
   email: "i@garyvirk.com",
   linkedin: "https://www.linkedin.com/in/gary-virk/",
   introduction:
-    "I’m an IT specialist based in Mississauga, Ontario. My work has covered Windows endpoints, Dell hardware, software support, imaging and deployment, and endpoint connectivity. The case studies below show how I narrow down faults, document the work, and retest the fix.",
-  summary:
-    "IT specialist in Mississauga with hands-on experience in Windows endpoint support, device imaging and deployment, Dell hardware diagnosis, software support, and endpoint connectivity. Ontario College Diploma in Computer Systems Technician - Networking from St. Clair College."
+    "Gary Virk is an IT specialist in Mississauga, Ontario. On-site endpoint support at Cummins for Dell Canada, a CCNA, and ten documented troubleshooting labs."
 } as const;
 
 export const experience = [
@@ -38,9 +42,9 @@ export const experience = [
     summary:
       "Provided on-site end-user support for Windows endpoints, Dell hardware, software, device-level connectivity, imaging, deployment, and ServiceNow ticket records.",
     highlights: [
-      "Diagnosed Windows, Microsoft Office, software, wired and wireless connectivity, and Dell hardware issues.",
+      "Diagnosed problems with Windows, Microsoft Office, other software, wired and Wi-Fi connections, and Dell hardware.",
       "Imaged, configured, deployed, repaired, and replaced laptops, desktops, workstations, and peripherals.",
-      "Managed support tickets in ServiceNow and documented diagnostic steps, actions, resolutions, and escalations."
+      "Managed tickets in ServiceNow and recorded the diagnosis, the actions taken, and the resolution or escalation."
     ]
   }
 ] as const;
@@ -50,59 +54,40 @@ export const education = [
     school: "St. Clair College",
     location: "Windsor, Ontario",
     program: "Computer Systems Technician - Networking",
+    credential: "Ontario College Diploma",
     detail:
-      "Ontario College Diploma. Coursework included networking, system configuration, programming, databases, web technologies, and technical communication."
+      "Coursework in networking, system configuration, programming, databases, web technologies, and technical communication."
   }
 ] as const;
 
-export const capabilities = [
-  {
-    number: "01",
-    title: "Endpoint and user support",
-    description:
-      "Windows imaging and deployment, Dell hardware diagnosis, software support, peripherals, device-level connectivity, and escalation."
-  },
-  {
-    number: "02",
-    title: "Ticketing and documentation",
-    description:
-      "ServiceNow tickets, incident notes, diagnostic steps, handoffs, and support documentation."
-  },
-  {
-    number: "03",
-    title: "Networks and connectivity",
-    description:
-      "TCP/IP, DHCP, DNS, VLAN concepts, routing and switching, Wi-Fi, access-control fundamentals, and packet analysis."
-  },
-  {
-    number: "04",
-    title: "Support scripting",
-    description:
-      "PowerShell and Python tools for focused data collection, repeatable checks, and clear support output."
-  }
-] as const;
+export type Skill = {
+  name: string;
+  onSite?: boolean;
+  labs?: string[];
+};
 
+// Each skill says where it was used: at work, in a published lab, or both.
+export const skills: Skill[] = [
+  { name: "Windows imaging, setup, and deployment", onSite: true },
+  { name: "Dell laptop, desktop, and workstation repair", onSite: true },
+  { name: "Microsoft Office and software support", onSite: true },
+  { name: "ServiceNow tickets, notes, and escalations", onSite: true },
+  { name: "Wired and Wi-Fi connectivity", onSite: true, labs: ["windows-endpoint-readiness"] },
+  { name: "DNS and DHCP", labs: ["windows-endpoint-readiness", "dhcp-failure-isolation"] },
+  { name: "Cisco access lists and 802.1Q", labs: ["network-access-control"] },
+  { name: "Packet capture with TShark and tcpdump", labs: ["packet-triage-library", "dhcp-failure-isolation"] },
+  { name: "PowerShell", labs: ["windows-endpoint-readiness"] },
+  { name: "Python and Nmap", labs: ["network-inventory-drift"] },
+  { name: "File shares and permissions", labs: ["smb-share-access"] },
+  { name: "HTTPS certificates, Nginx, and SSH", labs: ["tls-service-trust", "reverse-proxy-path", "ssh-access-permissions"] }
+];
+
+// Listed without dates.
 export const credentials = [
-  {
-    name: "Cisco CCNA",
-    detail: "Routing, switching, IP connectivity, network access, security, and automation foundations.",
-    verification: "owner-attested"
-  },
-  {
-    name: "CompTIA A+",
-    detail: "Endpoint hardware, operating systems, troubleshooting, security, and support operations.",
-    verification: "owner-attested"
-  },
-  {
-    name: "CompTIA Network+",
-    detail: "Network concepts, infrastructure, operations, security, and troubleshooting.",
-    verification: "owner-attested"
-  },
-  {
-    name: "CompTIA CIOS",
-    detail: "IT Operations Specialist stackable credential earned through A+ and Network+.",
-    verification: "owner-attested"
-  }
+  { name: "Cisco CCNA", issuer: "cisco", detail: "Certified", verification: "documented" },
+  { name: "CompTIA A+", issuer: "comptia", detail: "Certified", verification: "self-reported" },
+  { name: "CompTIA Network+", issuer: "comptia", detail: "Certified", verification: "self-reported" },
+  { name: "CompTIA CIOS", issuer: "comptia", detail: "Certified", verification: "self-reported" }
 ] as const;
 
 export const claimRegister: ClaimRecord[] = [
@@ -135,12 +120,20 @@ export const claimRegister: ClaimRecord[] = [
     verification: "verified"
   },
   {
-    id: "credential-01",
-    exactClaim: "Gary earned CCNA, CompTIA A+, Network+, and CIOS credentials.",
-    publicWording: "CCNA, CompTIA A+, Network+, and CIOS.",
-    evidenceSource: "Supplied professional profile and résumé export.",
-    limitation: "The website does not claim a current expiry or renewal state.",
-    verification: "owner-attested"
+    id: "credential-ccna-01",
+    exactClaim: "Gary earned a Cisco CCNA.",
+    publicWording: "Cisco CCNA, Certified.",
+    evidenceSource: "Certificate and professional profile, June 2026.",
+    limitation: "Not checked with Cisco. No dates are shown.",
+    verification: "documented"
+  },
+  {
+    id: "credential-comptia-01",
+    exactClaim: "Gary earned CompTIA A+, Network+, and CIOS.",
+    publicWording: "CompTIA A+, Network+, and CIOS, Certified.",
+    evidenceSource: "Professional profile, June 2026.",
+    limitation: "Not checked with CompTIA. No dates or current status are stated.",
+    verification: "self-reported"
   },
   {
     id: "profile-scope-01",

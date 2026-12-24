@@ -1,17 +1,18 @@
 ---
-import "@fontsource-variable/inter/wght.css";
-import "../styles/global.css";
-import "../styles/editorial.css";
-import ogImage from "../../assets/og-portfolio-v2.png?url";
-import { profile } from "../data/site";
+import "@fontsource-variable/instrument-sans/wght.css";
+import fontFile from "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url";
+import "../styles/site.css";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import ogImage from "../../assets/og-portfolio-v3.png?url";
+import { credentials, profile } from "../data/site";
 
 interface Props {
   title?: string;
   description?: string;
   canonicalPath?: string;
   bodyClass?: string;
-  themeColor?: string;
-  colorScheme?: string;
+  current?: "work" | "resume";
   noIndex?: boolean;
 }
 
@@ -20,8 +21,7 @@ const {
   description = profile.introduction,
   canonicalPath = "/",
   bodyClass = "",
-  themeColor = "#f3f0e8",
-  colorScheme = "light",
+  current,
   noIndex = false
 } = Astro.props;
 
@@ -41,6 +41,11 @@ const personSchema = {
     addressCountry: "CA"
   },
   sameAs: [profile.linkedin],
+  hasCredential: [
+    ...credentials.map((item) => ({ "@type": "EducationalOccupationalCredential", name: item.name })),
+    { "@type": "EducationalOccupationalCredential", name: "Ontario College Diploma, Computer Systems Technician - Networking" }
+  ],
+  alumniOf: { "@type": "CollegeOrUniversity", name: "St. Clair College" },
   knowsAbout: [
     "IT support",
     "Windows endpoint support",
@@ -55,12 +60,13 @@ const personSchema = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content={themeColor} />
-    <meta name="color-scheme" content={colorScheme} />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
     <meta name="robots" content={noIndex ? "noindex, follow" : "index, follow"} />
     <link rel="canonical" href={canonical} />
+    <link rel="preload" href={fontFile} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
@@ -75,14 +81,14 @@ const personSchema = {
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
     <title>{title}</title>
+    <noscript><style is:inline>[data-copy-email], [data-print] { display: none; }</style></noscript>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(personSchema)} />
-    <script is:inline>
-      document.documentElement.classList.add("js");
-    </script>
   </head>
-  <body class={bodyClass}>
-    <a class="skip-link" href="#main">Skip to content</a>
+  <body class={bodyClass || undefined}>
+    <a class="skip" href="#main">Skip to content</a>
+    <SiteHeader current={current} />
     <slot />
+    <SiteFooter />
     <script src="../scripts/site.ts"></script>
   </body>
 </html>

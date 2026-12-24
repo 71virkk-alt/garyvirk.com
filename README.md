@@ -17,13 +17,15 @@ remains available without JavaScript.
 - `index.html`, `resume.html`, `work.html`, and `work/`: generated Pages output
 - `CNAME`: custom-domain binding; keep unchanged
 
-The homepage uses the supplied black-and-white portrait, a standard scrolling
-layout, a restrained pointer-responsive portrait, a copy-email interaction,
-and an accessible contact form. Form submissions and optional attachments are
-routed through FormSubmit because GitHub Pages does not run server-side code.
-Project pages distinguish controlled Windows execution, network modeling,
-simulator checks, packet labs, application-deployment tests, review status,
-and publication status.
+The design is one stylesheet, `_site-src/styles/site.css`, with one typeface
+(Instrument Sans), six text sizes, and two weights. Every page shares the same
+header and footer. Each project has a cover drawing in `_site-src/data/covers.ts`
+where white always marks the fault.
+
+Page wording is kept in `_site-src/data/case-copy.ts`. The evidence behind it,
+including claims, artifacts, checksums, and limits, is kept in
+`_site-src/data/projects.ts`. Labs and documentation-based guides are labelled
+separately.
 
 Project repositories remain private. The website contains only selected,
 sanitized evidence excerpts that are appropriate for public review.

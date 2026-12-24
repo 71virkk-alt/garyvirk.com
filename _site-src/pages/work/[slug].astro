@@ -1,449 +1,174 @@
 ---
-import WorkHeader from "../../components/WorkHeader.astro";
-import ProjectVisualization from "../../components/ProjectVisualization.astro";
-import EvidenceArtifactCard from "../../components/EvidenceArtifactCard.astro";
+import Cover from "../../components/Cover.astro";
+import Evidence from "../../components/Evidence.astro";
+import Facts from "../../components/Facts.astro";
+import Output from "../../components/Output.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import StatePicker from "../../components/StatePicker.astro";
+import Title from "../../components/Title.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import {
-  publicProjects,
-  selectedProjects,
-  type PortfolioProject
-} from "../../data/projects";
-import "../../styles/work.css";
-import "../../styles/work-visualizations.css";
+import { getCopy } from "../../data/case-copy";
+import { publicProjects, type PortfolioProject } from "../../data/projects";
 
 export function getStaticPaths() {
-  return publicProjects.map((project) => ({
-    params: { slug: project.slug },
-    props: { project }
-  }));
+  return publicProjects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
 }
 
-const { project } = Astro.props as { project: PortfolioProject };
-const selectedIndex = selectedProjects.findIndex((item) => item.slug === project.slug);
-const nextProject =
-  selectedIndex >= 0 ? selectedProjects[(selectedIndex + 1) % selectedProjects.length] : undefined;
-const isArchived = project.tier === "archived";
-const isTechnicalNote = project.kind === "technical-note";
-const sourceTitlesById = new Map((project.sources ?? []).map((source) => [source.id, source.title]));
-const artifactLabelsById = new Map(
-  project.evidence.map((artifact, index) => [
-    artifact.id,
-    `E${String(index + 1).padStart(2, "0")}`
-  ])
-);
-const sourceLabelsById = new Map(
-  (project.sources ?? []).map((source, index) => [
-    source.id,
-    `S${String(index + 1).padStart(2, "0")}`
-  ])
-);
-const claimLabelsById = new Map(
-  project.claims.map((claim, index) => [
-    claim.id,
-    `C${String(index + 1).padStart(2, "0")}`
-  ])
-);
-const leadClaim = project.claims[0];
-const leadArtifactId = leadClaim?.evidenceRefs[0];
-const leadSourceId = leadClaim?.sourceRefs?.[0];
-const leadReferenceHref = isTechnicalNote
-  ? leadSourceId
-    ? `#source-${leadSourceId}`
-    : "#sources-heading"
-  : leadArtifactId
-    ? `#evidence-${leadArtifactId}`
-    : "#evidence-heading";
-const leadReferenceLabel = isTechnicalNote
-  ? sourceLabelsById.get(leadSourceId ?? "") ?? "Primary source"
-  : artifactLabelsById.get(leadArtifactId ?? "") ?? "Evidence";
-const heroBoundary =
-  project.limitation.match(/^[^.!?]+[.!?]/)?.[0] ?? project.limitation;
-const decisiveEvidence = project.evidence.slice(0, 3);
-const archivedEvidence = project.evidence.slice(3);
-const projectBodyClass = `work-page project-page project-page--${project.presentation} project-page--${project.kind}`;
+type Props = { project: PortfolioProject };
+const { project } = Astro.props as Props;
+const copy = getCopy(project.slug);
+const guide = project.kind === "technical-note";
+const byId = new Map(project.evidence.map((item) => [item.id, item]));
+const lead = copy.lead.flatMap((id) => byId.get(id) ?? []);
+const rest = project.evidence.filter((item) => !copy.lead.includes(item.id));
+const notes = project.notes ?? [];
+const showMatrix = Boolean(project.matrix) && (guide || project.slug === "network-access-control");
+const headings = project.matrixHeadings ?? { check: "Traffic", failure: "With the fault", corrected: "After the fix" };
+
+const sections = [
+  { id: "problem", title: guide ? "When to use it" : "The problem" },
+  ...(project.visualization ? [{ id: "states", title: "Where it stopped" }] : []),
+  ...(notes.length ? [{ id: "cases", title: "The four cases" }] : []),
+  { id: "checks", title: guide ? "What to check" : "How it was checked" },
+  ...(notes.length ? [] : [{ id: "evidence", title: guide ? "Worksheets" : "Evidence" }]),
+  { id: "result", title: guide ? "Limits" : "Result and limits" },
+  ...(project.sources?.length ? [{ id: "sources", title: "Sources" }] : [])
+];
+const titleOf = (id: string) => sections.find((section) => section.id === id)?.title;
+
+// Suggest the next pages in site order, kept within the same kind.
+const siblings = publicProjects.filter((item) => item.kind === project.kind);
+const at = siblings.findIndex((item) => item.slug === project.slug);
+const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).filter(
+  (item, index, all) => item && item.slug !== project.slug && all.indexOf(item) === index
+) as PortfolioProject[];
 ---
 
 <BaseLayout
-  title={`${project.title} | Gary Virk`}
-  description={project.summary}
+  title={`${copy.title} | Gary Virk`}
+  description={copy.summary}
   canonicalPath={`/work/${project.slug}.html`}
-  bodyClass={projectBodyClass}
-  themeColor="#080a0c"
-  colorScheme="dark"
-  noIndex={isArchived}
+  current="work"
 >
-  <main id="main" class="work-shell">
-    <WorkHeader />
+  <main id="main">
+    <article>
+      <div class="wrap open case">
+        <h1><Title text={copy.title} /></h1>
+        <p class="lede">{copy.lede}</p>
+        <p class="meta small dim">{guide ? "Support guide" : "Lab"}, {copy.area.toLowerCase()}. {copy.tools}.</p>
+        <Facts items={copy.facts} label={guide ? "Guide summary" : "Lab summary"} />
+        <Cover slug={project.slug} decorative={false} wide />
+      </div>
 
-    {
-      isArchived ? (
-        <article class="archive-page">
-          <p class="work-kicker"><span>Archive</span> Unfeatured project</p>
-          <h1>{project.title}</h1>
-          <p>{project.summary}</p>
-          <p>{project.limitation}</p>
-          <a href="/work.html">Return to selected work <span aria-hidden="true">→</span></a>
-        </article>
-      ) : (
-        <article class="case-file">
-          <header class="case-hero">
-            <a class="case-back" href="/work.html">← All work</a>
-            {isTechnicalNote && (
-              <aside class="note-disclosure" role="note">
-                Technical note, not an executed lab. Built from cited documentation and
-                clearly labelled diagrams and worksheets.
-              </aside>
-            )}
-            <p class="work-kicker"><span>{project.number}</span> {project.discipline}</p>
-            <h1>{project.title}</h1>
-            <p class="case-deck">{project.summary}</p>
-
-            <dl class="case-verdict" aria-label="Case summary">
-              <div>
-                <dt>Issue</dt>
-                <dd>{project.question}</dd>
-              </div>
-              <div>
-                <dt>{isTechnicalNote ? "Basis" : "Decisive evidence"}</dt>
-                <dd>
-                  {leadClaim?.publicWording ?? project.employerValue}
-                  <a href={leadReferenceHref}>
-                    {leadReferenceLabel} <span aria-hidden="true">↓</span>
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt>Result</dt>
-                <dd>{project.employerValue}</dd>
-              </div>
-              <div>
-                <dt>Boundary</dt>
-                <dd>
-                  {heroBoundary}
-                  <a href="#outcome-heading">Full limit <span aria-hidden="true">↓</span></a>
-                </dd>
-              </div>
-            </dl>
-
-            <dl class="case-status">
-              {isTechnicalNote ? (
-                <>
-                  <div><dt>Type</dt><dd>Source-cited technical note</dd></div>
-                  <div><dt>Basis</dt><dd>Official vendor documentation</dd></div>
-                  <div><dt>Review</dt><dd>{project.status.review}</dd></div>
-                  <div><dt>Visuals</dt><dd>Clearly labelled diagrams and worksheets</dd></div>
-                </>
-              ) : (
-                <>
-                  <div><dt>Completion</dt><dd>{project.status.completion}</dd></div>
-                  <div><dt>Execution</dt><dd>{project.status.execution}</dd></div>
-                  <div><dt>Review</dt><dd>{project.status.review}</dd></div>
-                  <div><dt>Evidence</dt><dd>{project.status.publication}</dd></div>
-                </>
-              )}
-            </dl>
-
-            <ul class="case-environment" aria-label="Project environment">
-              {project.environment.map((item) => <li>{item}</li>)}
-            </ul>
-
-            <nav class="case-jump-links" aria-label="On this page">
-              <span>On this page</span>
-              <a href="#question-heading">Scope</a>
-              {project.visualization && <a href={`#${project.slug}-visualization-title`}>Interactive view</a>}
-              <a href="#process-heading">{isTechnicalNote ? "Decision path" : "Method"}</a>
-              <a href="#evidence-heading">{isTechnicalNote ? "Sources and aids" : "Evidence"}</a>
-              <a href="#outcome-heading">Result and limits</a>
-            </nav>
-          </header>
-
-          <section class="case-question" aria-labelledby="question-heading">
-            <p class="section-label">{isTechnicalNote ? "Note scope" : "Project scope"}</p>
-            <div>
-              <h2 id="question-heading">
-                {isTechnicalNote ? "What this note covers." : "What was built and checked."}
-              </h2>
-              <p class="ownership"><strong>Project record:</strong> {project.ownership}</p>
-            </div>
+      <div class="wrap body">
+        <nav class="toc small" aria-label="On this page">
+          {sections.map((section) => <a href={`#${section.id}`}>{section.title}</a>)}
+        </nav>
+        <div class="text">
+          <section id="problem">
+            <h2>{titleOf("problem")}</h2>
+            <p>{copy.problem}</p>
+            {guide && <p>This guide comes from vendor documentation. It is not a lab result or a repair record.</p>}
           </section>
 
           {project.visualization && (
-            <ProjectVisualization
-              projectSlug={project.slug}
-              visualization={project.visualization}
-            />
+            <section id="states">
+              <h2>{titleOf("states")}</h2>
+              <StatePicker slug={project.slug} view={project.visualization} />
+            </section>
           )}
 
-          {project.presentation === "change" && project.matrix && (
-            <section class="change-matrix-section" aria-labelledby="change-matrix-heading">
-              <p class="section-label">Change boundary</p>
+          {notes.length > 0 && (
+            <section id="cases">
+              <h2>{titleOf("cases")}</h2>
               <div>
-                <h2 id="change-matrix-heading">Required access returned. Closed paths stayed closed.</h2>
-                <p class="matrix-scroll-cue">Scroll to compare <span aria-hidden="true">→</span></p>
-                <div class="evidence-matrix" role="table" tabindex="0" aria-label={`${project.title} result matrix`}>
-                  <div class="matrix-row matrix-head" role="row">
-                    <span role="columnheader">Check</span>
-                    <span role="columnheader">Inserted fault</span>
-                    <span role="columnheader">After correction</span>
-                  </div>
-                  {project.matrix.map((row) => (
-                    <div class="matrix-row" role="row">
-                      <strong role="cell">{row.check}</strong>
-                      <span role="cell">{row.failure}</span>
-                      <span role="cell" class="matrix-pass">{row.corrected}</span>
-                    </div>
-                  ))}
-                </div>
+                {notes.map((note, index) => {
+                  const item = project.evidence[index];
+                  return (
+                    <article class="record" id={item ? `evidence-${item.id}` : undefined}>
+                      <h3>{note.title}</h3>
+                      <dl class="pairs">
+                        <div><dt>What the user saw</dt><dd>{note.symptom}</dd></div>
+                        <div><dt>In the capture</dt><dd>{note.evidence}</dd></div>
+                        <div><dt>After the change</dt><dd>{note.result}</dd></div>
+                        <div><dt>Not shown</dt><dd>{note.limitation}</dd></div>
+                      </dl>
+                      {item?.excerpt && <Output id={item.id} text={item.excerpt} />}
+                      {item?.download && <p class="from small dim">Prepared from the lab records. <a class="link" href={item.download}>Open the full record</a></p>}
+                    </article>
+                  );
+                })}
               </div>
             </section>
           )}
 
-          {isTechnicalNote && project.matrix && (
-            <section class:list={["note-map-section", `note-map-section--${project.presentation}`]} aria-labelledby="note-map-heading">
-              <p class="section-label">
-                {project.presentation === "macos" ? "Enrollment flow" : project.presentation === "hardware" ? "Fault tree" : "Connection ladder"}
-              </p>
-              <div>
-                <h2 id="note-map-heading">
-                  {project.presentation === "macos"
-                    ? "Enrollment and encryption are separate decisions."
-                    : project.presentation === "hardware"
-                      ? "The startup stop point determines the next safe branch."
-                      : "Move down the stack until the first failed layer."}
-                </h2>
-
-                {project.presentation === "macos" && (
-                  <ol class="macos-flow" aria-label="macOS enrollment and encryption decision flow">
-                    {project.matrix.map((row, index) => (
-                      <li>
-                        <span>{String(index + 1).padStart(2, "0")}</span>
-                        <div><h3>{row.check}</h3><p>{row.failure}</p><small>{row.corrected}</small></div>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-
-                {project.presentation === "hardware" && (
-                  <ol class="hardware-tree" aria-label="Laptop startup fault tree">
-                    {project.matrix.map((row, index) => (
-                      <li>
-                        <span class="tree-node">{String(index + 1).padStart(2, "0")}</span>
-                        <div><h3>{row.check}</h3><p>{row.failure}</p><small>Next: {row.corrected}</small></div>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-
-                {project.presentation === "wifi" && (
-                  <ol class="wifi-ladder" aria-label="Enterprise Wi-Fi support layer ladder">
-                    {project.matrix.map((row, index) => (
-                      <li>
-                        <span>{String(index + 1).padStart(2, "0")}</span>
-                        <div><h3>{row.check}</h3><p>{row.failure}</p></div>
-                        <small>{row.corrected}</small>
-                      </li>
-                    ))}
-                  </ol>
-                )}
+          <section id="checks">
+            <h2>{titleOf("checks")}</h2>
+            <ol class="steps">{(copy.steps ?? project.approach).map((step) => <li><span>{step}</span></li>)}</ol>
+            {showMatrix && (
+              <div class="table-scroll" tabindex="0" role="region" aria-label="Checks table" style="margin-top:32px">
+                <table class="table">
+                  <thead><tr><th scope="col">{headings.check}</th><th scope="col">{headings.failure}</th><th scope="col">{headings.corrected}</th></tr></thead>
+                  <tbody>{project.matrix?.map((row) => <tr><th scope="row">{row.check}</th><td>{row.failure}</td><td>{row.corrected}</td></tr>)}</tbody>
+                </table>
               </div>
-            </section>
-          )}
-
-          <section class:list={["case-process", `case-process--${project.presentation}`]} aria-labelledby="process-heading">
-            <p class="section-label">
-              {project.processLabel ?? (isTechnicalNote ? "Support path" : project.presentation === "timeline" ? "Troubleshooting record" : project.presentation === "packet" ? "Packet workflow" : project.presentation === "notes" ? "Method" : "Change sequence")}
-            </p>
-            <div>
-              <h2 id="process-heading">
-                {project.processHeading ?? (project.presentation === "timeline" ? "The same checks before and after the change." : project.presentation === "packet" ? "Read the exchange before changing the service." : project.presentation === "notes" ? "Start with the symptom, apply one relevant filter, then capture the post-change result." : "Intent first, then regression, correction, and rollback.")}
-              </h2>
-              <ol class="process-list">
-                {project.approach.map((item, index) => (
-                  <li><span>{String(index + 1).padStart(2, "0")}</span><p>{item}</p></li>
-                ))}
-              </ol>
-            </div>
+            )}
           </section>
 
-          {project.presentation === "timeline" && project.matrix && (
-            <section class="compact-matrix" aria-labelledby="timeline-result-heading">
-              <p class="section-label">DNS example</p>
+          {notes.length === 0 && (
+            <section id="evidence">
+              <h2>{titleOf("evidence")}</h2>
               <div>
-                <h2 id="timeline-result-heading">Direct TCP stayed up while the name check failed.</h2>
-                <p class="matrix-scroll-cue">Scroll to compare <span aria-hidden="true">→</span></p>
-                <div class="evidence-matrix" role="table" tabindex="0" aria-label={`${project.title} DNS example`}>
-                  <div class="matrix-row matrix-head" role="row">
-                    <span role="columnheader">Check</span>
-                    <span role="columnheader">Fault</span>
-                    <span role="columnheader">Retest</span>
-                  </div>
-                  {project.matrix.map((row) => (
-                    <div class="matrix-row" role="row">
-                      <strong role="cell">{row.check}</strong>
-                      <span role="cell">{row.failure}</span>
-                      <span role="cell" class="matrix-pass">{row.corrected}</span>
-                    </div>
-                  ))}
-                </div>
+                {lead.map((item) => <Evidence item={item} guide={guide} />)}
+                {rest.length > 0 && (
+                  <details>
+                    <summary class="pill"><span class="closed">Show {rest.length} more</span><span class="opened">Show fewer</span></summary>
+                    {rest.map((item) => <Evidence item={item} guide={guide} />)}
+                  </details>
+                )}
               </div>
             </section>
           )}
 
-          {project.presentation === "notes" && project.notes && (
-            <section class="packet-notes" aria-labelledby="packet-notes-heading">
-              <p class="section-label">Four notes</p>
-              <div>
-                <h2 id="packet-notes-heading">Short records for four different symptoms.</h2>
-                <div class="notes-list">
-                  {project.notes.map((note) => (
-                    <details>
-                      <summary>{note.title}<span aria-hidden="true">+</span></summary>
-                      <dl>
-                        <div><dt>Symptom</dt><dd>{note.symptom}</dd></div>
-                        <div><dt>Evidence</dt><dd>{note.evidence}</dd></div>
-                        <div><dt>Post-change</dt><dd>{note.result}</dd></div>
-                        <div><dt>Limit</dt><dd>{note.limitation}</dd></div>
-                      </dl>
-                    </details>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-
-          <section class="evidence-section" aria-labelledby="evidence-heading">
-            <div class="evidence-heading">
-              <p class="section-label">{isTechnicalNote ? "Explanatory aids" : "Evidence from the lab"}</p>
-              <div>
-                <h2 id="evidence-heading">{project.evidenceHeading ?? "The checks used to reach the conclusion."}</h2>
-                <p>
-                  {project.evidenceDescription ?? "Selected outputs from the lab. Sensitive and unnecessary details are omitted."}
-                </p>
-              </div>
-            </div>
-
-            <div class="evidence-grid">
-              {
-                decisiveEvidence.map((artifact) => {
-                  const claimId = artifact.claimIds[0];
-                  return (
-                    <EvidenceArtifactCard
-                      artifact={artifact}
-                      label={artifactLabelsById.get(artifact.id) ?? artifact.id}
-                      isTechnicalNote={isTechnicalNote}
-                      claimHref={claimId ? `#claim-${claimId}` : undefined}
-                      claimLabel={claimId ? claimLabelsById.get(claimId) : undefined}
-                    />
-                  );
-                })
-              }
-            </div>
-
-            {
-              archivedEvidence.length > 0 && (
-                <details class="evidence-archive">
-                  <summary>
-                    <span>Full evidence archive</span>
-                    <small>{archivedEvidence.length} additional {archivedEvidence.length === 1 ? "artifact" : "artifacts"}</small>
-                    <i aria-hidden="true">+</i>
-                  </summary>
-                  <div class="evidence-grid evidence-grid--archive">
-                    {archivedEvidence.map((artifact) => {
-                      const claimId = artifact.claimIds[0];
-                      return (
-                        <EvidenceArtifactCard
-                          artifact={artifact}
-                          label={artifactLabelsById.get(artifact.id) ?? artifact.id}
-                          isTechnicalNote={isTechnicalNote}
-                          claimHref={claimId ? `#claim-${claimId}` : undefined}
-                          claimLabel={claimId ? claimLabelsById.get(claimId) : undefined}
-                        />
-                      );
-                    })}
-                  </div>
-                </details>
-              )
-            }
+          <section id="result">
+            <h2>{titleOf("result")}</h2>
+            {!guide && (
+              <ul class="points" style="margin-bottom:24px">
+                {project.claims.map((claim) => (
+                  <li>
+                    <p>{claim.publicWording}</p>
+                    <p class="small dim">
+                      Shown in: {claim.evidenceRefs.map((ref, index) => (
+                        <>{index > 0 && ", "}<a class="link" href={`#evidence-${ref}`}>{byId.get(ref)?.title}</a></>
+                      ))}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p class="dim">{project.limitation}</p>
           </section>
 
           {project.sources && project.sources.length > 0 && (
-            <section class="source-section" aria-labelledby="sources-heading">
-              <p class="section-label">Primary sources</p>
-              <div>
-                <h2 id="sources-heading">Guidance used for this note.</h2>
-                <div class="source-list">
-                  {project.sources.map((source) => (
-                    <a id={`source-${source.id}`} href={source.url} rel="noopener">
-                      <span>{source.publisher}</span>
-                      <strong>{source.title}</strong>
-                      <p>{source.supports}</p>
-                      <i aria-hidden="true">↗</i>
-                    </a>
-                  ))}
-                </div>
-              </div>
+            <section id="sources">
+              <h2>{titleOf("sources")}</h2>
+              <ul class="points">
+                {project.sources.map((source) => (
+                  <li id={`source-${source.id}`}>
+                    <p><a class="link" href={source.url}>{source.title}</a></p>
+                    <p class="small dim">{source.publisher}. {source.supports}</p>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
+        </div>
+      </div>
+    </article>
 
-          <section class="case-outcome" aria-labelledby="outcome-heading">
-            <p class="section-label">Result and limits</p>
-            <div>
-              <h2 id="outcome-heading">{isTechnicalNote ? "What this note supports, and what it does not claim." : "What changed, and what this lab does not prove."}</h2>
-              <div class="outcome-grid">
-                <article>
-                  <h3>{isTechnicalNote ? "Supports" : "Result"}</h3>
-                  <p>{project.outcome}</p>
-                </article>
-                <article>
-                  <h3>Limit</h3>
-                  <p>{project.limitation}</p>
-                </article>
-              </div>
-            </div>
-          </section>
-
-          <section class="claim-list" aria-labelledby="claims-heading">
-            <p class="section-label">{isTechnicalNote ? "Sources" : "Claims and evidence"}</p>
-            <div>
-              <h2 id="claims-heading">{isTechnicalNote ? "Each conclusion points back to a cited source." : "What the evidence supports."}</h2>
-              <div>
-                {project.claims.map((claim) => (
-                  <article id={`claim-${claim.id}`}>
-                    <strong>{claim.publicWording}</strong>
-                    <p>{claim.limitation}</p>
-                    <span class="claim-reference-list">
-                      {isTechnicalNote ? "Sources" : "Evidence"}
-                      {
-                        isTechnicalNote
-                          ? (claim.sourceRefs ?? []).map((sourceId) => (
-                              <a href={`#source-${sourceId}`} title={sourceTitlesById.get(sourceId)}>
-                                {sourceLabelsById.get(sourceId) ?? sourceId}
-                              </a>
-                            ))
-                          : claim.evidenceRefs.map((artifactId) => (
-                              <a href={`#evidence-${artifactId}`}>
-                                {artifactLabelsById.get(artifactId) ?? artifactId}
-                              </a>
-                            ))
-                      }
-                    </span>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {nextProject && (
-            <nav class="next-case" aria-label="Next case study">
-              <p>Next case · {nextProject.number}</p>
-              <a href={`/work/${nextProject.slug}.html`}>
-                {nextProject.title} <span aria-hidden="true">→</span>
-              </a>
-            </nav>
-          )}
-        </article>
-      )
-    }
+    <section class="wrap more" aria-labelledby="more-title">
+      <div class="head"><h2 id="more-title">{guide ? "More guides" : "More labs"}</h2><a class="link" href="/work.html">All work</a></div>
+      <div class:list={["grid", next.length === 2 ? "two" : "three"]}>{next.map((item) => <ProjectCard slug={item.slug} summary={false} />)}</div>
+    </section>
   </main>
-  <script src="../../scripts/project-visualizations.ts"></script>
 </BaseLayout>

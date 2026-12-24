@@ -1,0 +1,7 @@
+---
+// Keeps "Wi-Fi" on one line.
+const { text } = Astro.props as { text: string };
+const parts = text.split(/(Wi-Fi)/);
+---
+
+{parts.map((part) => (part === "Wi-Fi" ? <span class="nowrap">{part}</span> : part))}

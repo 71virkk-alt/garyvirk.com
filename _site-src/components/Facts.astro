@@ -1,0 +1,16 @@
+---
+interface Props {
+  items: ReadonlyArray<{ label: string; value: string }>;
+  label: string;
+}
+const { items, label } = Astro.props;
+---
+
+<dl class="facts" aria-label={label}>
+  {items.map((item) => (
+    <div>
+      <dt>{item.label}</dt>
+      <dd>{item.value}</dd>
+    </div>
+  ))}
+</dl>

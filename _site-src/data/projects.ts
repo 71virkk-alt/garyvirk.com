@@ -186,7 +186,7 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The DNS-only scenario kept direct TCP available while name resolution failed. The wrong-static-network scenario changed the address and route together and removed the usable path. Each correction produced a separate healthy retest.",
     limitation:
-      "This is a controlled Windows lab. It does not claim production execution, automatic remediation, or a native adapter-down recovery.",
+      "This is a controlled Windows lab. It does not cover production execution, automatic remediation, or a native adapter-down recovery.",
     claims: [
       {
         id: "win-dns-01",
@@ -397,10 +397,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "acl-failure",
-        title: "Controlled regression",
+        title: "The rule that blocked users",
         kind: "command",
         caption:
-          "An earlier deny for users-to-server HTTPS recorded matches while the workstation request timed out.",
+          "The deny sits above the permit for the same traffic. It counted 12 matches while the user’s request timed out.",
         claimIds: ["acl-change-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -408,14 +408,14 @@ export const projects: PortfolioProject[] = [
         download: "/work-assets/evidence/network-access-control/packet-tracer/cli-transcript.md",
         sha256: "6dff04bb5a7a155cd863fa90e17b6d30735bd0f2f6dfe273f4daead65ba65e5b",
         excerpt:
-          "5 deny tcp 10.20.10.0 0.0.0.255 host 10.20.30.80 eq 443\n12 match(es)\n\nHTTPS request : Request Timeout"
+          "edge-r1-pt#show access-lists USERS_IN\nExtended IP access list USERS_IN\n    deny tcp 10.20.10.0 0.0.0.255 host 10.20.30.80 eq 443 (12 match(es))\n    permit tcp 10.20.10.0 0.0.0.255 host 10.20.30.80 eq 443\n    permit udp 10.20.10.0 0.0.0.255 host 10.20.30.53 eq domain\n    permit tcp 10.20.10.0 0.0.0.255 host 10.20.30.53 eq domain\n    permit tcp 10.20.10.0 0.0.0.255 host 10.20.30.90 eq 445\n    deny tcp 10.20.10.0 0.0.0.255 10.20.20.0 0.0.0.255 eq 3389\n    deny tcp 10.20.10.0 0.0.0.255 10.20.30.0 0.0.0.255 eq 22\n    permit ip any any"
       },
       {
         id: "acl-correction",
-        title: "Correction",
+        title: "The same list after the fix",
         kind: "command",
         caption:
-          "Removing sequence 5 returned traffic to the intended permit, which then recorded the restored request.",
+          "With sequence 5 removed, the permit handles the request again and counts 6 matches.",
         claimIds: ["acl-change-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -423,7 +423,7 @@ export const projects: PortfolioProject[] = [
         download: "/work-assets/evidence/network-access-control/packet-tracer/cli-transcript.md",
         sha256: "6dff04bb5a7a155cd863fa90e17b6d30735bd0f2f6dfe273f4daead65ba65e5b",
         excerpt:
-          "ip access-list extended USERS_IN\nno 5\n\npermit tcp 10.20.10.0 0.0.0.255 host 10.20.30.80 eq 443\n6 match(es)\n\nHTTPS request : Pass"
+          "edge-r1-pt#show access-lists USERS_IN\nExtended IP access list USERS_IN\n    permit tcp 10.20.10.0 0.0.0.255 host 10.20.30.80 eq 443 (6 match(es))\n    permit udp 10.20.10.0 0.0.0.255 host 10.20.30.53 eq domain\n    permit tcp 10.20.10.0 0.0.0.255 host 10.20.30.53 eq domain\n    permit tcp 10.20.10.0 0.0.0.255 host 10.20.30.90 eq 445\n    deny tcp 10.20.10.0 0.0.0.255 10.20.20.0 0.0.0.255 eq 3389\n    deny tcp 10.20.10.0 0.0.0.255 10.20.30.0 0.0.0.255 eq 22\n    permit ip any any"
       },
       {
         id: "acl-rollback",
@@ -640,7 +640,7 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The captured exchanges separated an absent response, a completed lease with incorrect options, and a transaction with two responding servers. A clean repeat restored one expected offer with the reviewed router and DNS values.",
     limitation:
-      "This is an isolated Linux service and client lab. Public downloads are sanitized analyzer records derived from private captures. It does not claim Windows client behavior, relay testing, or production DHCP administration.",
+      "This is an isolated Linux service and client lab. Public downloads are sanitized analyzer records derived from private captures. It does not cover Windows client behavior, relay testing, or production DHCP administration.",
     claims: [
       {
         id: "dhcp-01",
@@ -822,7 +822,7 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The packet fields distinguish name-resolution failure, a refused TCP connection, duplicate-IP ownership, and path-MTU failure. Each case includes a separate post-change capture.",
     limitation:
-      "These are controlled packet cases in an isolated ARM64 lab. Public downloads are sanitized validation records derived from private captures. They do not claim production monitoring or broad incident response.",
+      "These are controlled packet cases in an isolated ARM64 lab. Public downloads are sanitized validation records derived from private captures. They do not cover production monitoring or broad incident response.",
     claims: [
       {
         id: "packet-notes-01",
@@ -1106,7 +1106,7 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The note identifies the next safe check and makes the handoff boundary explicit.",
     limitation:
-      "This is a cited technical note. It does not claim live Mac enrollment, tenant administration, or device recovery.",
+      "This guide is based on the sources below. It does not cover live Mac enrollment, tenant administration, or device recovery.",
     claims: [
       {
         id: "mac-note-01",
@@ -1124,7 +1124,7 @@ export const projects: PortfolioProject[] = [
         title: "Enrollment sequence",
         kind: "record",
         caption:
-          "A step-by-step diagram showing where ownership, enrollment, management registration, compliance, and encryption checks separate.",
+          "The order to check in. Stop at the first step that is not complete.",
         claimIds: ["mac-note-01"],
         privacyClass: "public-sanitized",
         role: "deterministic-illustration",
@@ -1162,7 +1162,7 @@ export const projects: PortfolioProject[] = [
         title: "Escalation boundary",
         kind: "record",
         caption:
-          "The note stops before actions that can remove management, expose a recovery key, or risk the user's data.",
+          "Stop before actions that can remove management, expose a recovery key, or risk the user's data.",
         claimIds: ["mac-note-01"],
         privacyClass: "public-sanitized",
         role: "deterministic-illustration",
@@ -1243,7 +1243,7 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The note separates hardware service, approved recovery-key handling, and Windows startup recovery into different paths.",
     limitation:
-      "This is a cited technical note. It does not claim that a component failed, data was recovered, a drive was replaced, or a laptop was repaired.",
+      "This guide is based on the sources below. It is not a record of a failed part, recovered data, a replaced drive, or a repaired laptop.",
     claims: [
       {
         id: "hardware-note-01",
@@ -1265,7 +1265,7 @@ export const projects: PortfolioProject[] = [
         title: "POST-to-Windows fault tree",
         kind: "record",
         caption:
-          "A fault map separating power and POST, storage detection, preboot diagnostics, encryption, and Windows startup.",
+          "What to record at each point where startup can stop.",
         claimIds: ["hardware-note-01"],
         privacyClass: "public-sanitized",
         role: "deterministic-illustration",
@@ -1361,7 +1361,7 @@ export const projects: PortfolioProject[] = [
     employerValue:
       "A useful handoff identifies the failed layer and preserves the client evidence for the next owner.",
     ownership:
-      "A client-side checklist based on Microsoft wireless documentation. It does not claim access-point, controller, or RADIUS administration.",
+      "A client-side checklist based on Microsoft wireless documentation. It does not cover access-point, controller, or RADIUS administration.",
     environment: ["Windows 11", "WLAN AutoConfig", "802.1X concepts", "TCP/IP"],
     status: {
       completion: "Research note",
@@ -1390,7 +1390,7 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The note narrows a wireless ticket to the endpoint, authentication path, or network path and defines the evidence for the next owner.",
     limitation:
-      "This is a cited technical note. It does not claim access-point, controller, certificate-authority, NPS, or RADIUS administration.",
+      "This guide is based on the sources below. It does not cover access-point, controller, certificate-authority, NPS, or RADIUS administration.",
     claims: [
       {
         id: "wifi-note-01",
@@ -1415,7 +1415,7 @@ export const projects: PortfolioProject[] = [
         title: "Connection ladder",
         kind: "record",
         caption:
-          "A connection map that stops at the first unsupported layer instead of treating every symptom as a signal problem.",
+          "The order to check in. Not every Wi-Fi problem is a weak signal, so stop at the first step that fails.",
         claimIds: ["wifi-note-01"],
         privacyClass: "public-sanitized",
         role: "deterministic-illustration",
@@ -1551,7 +1551,7 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The inserted state produced four expected finding types. Correction, rollback, and the repeat each returned zero findings.",
     limitation:
-      "This is an isolated container network with explicit owned targets. It does not claim real-time monitoring, 802.1Q behavior, or an enterprise deployment.",
+      "This is an isolated container network with explicit owned targets. It does not cover real-time monitoring, 802.1Q behavior, or an enterprise deployment.",
     claims: [
       {
         id: "inventory-drift-01",
@@ -1897,9 +1897,9 @@ export const projects: PortfolioProject[] = [
     processHeading:
       "Test connectivity, authentication, share rules, and filesystem access in that order.",
     outcome:
-      "The wrong password returned a logon failure. The valid but unauthorized user reached the SMB service and received access denied. After the group and share change, that user read the sentinel file in two separate sessions. A separate negative test confirmed that a nonexistent account still failed session setup.",
+      "The wrong password returned a logon failure. The valid but unauthorized user reached the SMB service and received access denied. After the group and share change, that user read the test file in two separate sessions. A separate negative test confirmed that a nonexistent account still failed session setup.",
     limitation:
-      "This is one Samba server and a synthetic read-only share. It does not claim Windows Server, DFS, production NTFS, Kerberos, or domain administration.",
+      "This is one Samba server and a synthetic read-only share. It does not cover Windows Server, DFS, production NTFS, Kerberos, or domain administration.",
     claims: [
       {
         id: "smb-faults-01",
@@ -1912,7 +1912,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "smb-retest-01",
         publicWording:
-          "After the share and group change, the previously denied user read the sentinel file in a separate retest, while an unknown user still failed session setup.",
+          "After the share and group change, the previously denied user read the test file in a separate retest, while an unknown user still failed session setup.",
         evidenceRefs: ["smb-config", "smb-correction", "smb-retest", "smb-negative-boundary"],
         limitation: "The retest proves read access to one controlled file.",
         verification: "lab-demonstrated"
@@ -1967,7 +1967,7 @@ export const projects: PortfolioProject[] = [
         title: "Read after correction",
         kind: "result",
         caption:
-          "The previously denied account lists the share and reads the controlled sentinel file.",
+          "The previously denied account lists the share and reads the controlled test file.",
         claimIds: ["smb-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1982,7 +1982,7 @@ export const projects: PortfolioProject[] = [
         title: "Separate session retest",
         kind: "result",
         caption:
-          "A new SMB client process reads the same 25-byte sentinel file.",
+          "A new SMB client process reads the same 25-byte test file.",
         claimIds: ["smb-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2032,7 +2032,7 @@ export const projects: PortfolioProject[] = [
         { id: "auth", label: "Credentials", detail: "Session setup" },
         { id: "share", label: "Share rule", detail: "valid users" },
         { id: "filesystem", label: "Filesystem", detail: "Group and mode" },
-        { id: "file", label: "Sentinel file", detail: "Read test" }
+        { id: "file", label: "Test file", detail: "Read test" }
       ],
       states: [
         {
@@ -2270,16 +2270,16 @@ export const projects: PortfolioProject[] = [
       "Start an OpenSSH server on an internal Docker network with one allowed synthetic account and one authorized public key.",
       "Confirm that port 22 is reachable, then try a different valid key and record the public-key denial.",
       "Use the authorized key with mode 0644 and record the client-side unsafe-permissions refusal.",
-      "Copy the key into the disposable client, set mode 0600, and run a remote identity and sentinel-file check.",
+      "Copy the key into the disposable client, set mode 0600, and run a remote identity and test-file check.",
       "Repeat the successful check in a new client and confirm that an unknown account still fails."
     ],
     processLabel: "Access checks",
     processHeading:
       "Separate service reachability, local key handling, server authorization, and account boundaries.",
     outcome:
-      "The wrong key reached the server and was denied. The authorized key was ignored at mode 0644, then worked at mode 0600. Two new sessions read the expected sentinel through the allowed account, while an unknown account remained denied.",
+      "The wrong key reached the server and was denied. The authorized key was ignored at mode 0644, then worked at mode 0600. Two new sessions read the expected test file through the allowed account, while an unknown account remained denied.",
     limitation:
-      "This is one isolated OpenSSH server using synthetic keys and accounts. It does not claim production bastion access, directory integration, certificate-based SSH, or enterprise key rotation.",
+      "This is one isolated OpenSSH server using synthetic keys and accounts. It does not cover production bastion access, directory integration, certificate-based SSH, or enterprise key rotation.",
     claims: [
       {
         id: "ssh-auth-01",
@@ -2300,7 +2300,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "ssh-boundary-01",
         publicWording:
-          "The allowed account read the sentinel in two sessions, while an unknown account remained denied.",
+          "The allowed account read the test file in two sessions, while an unknown account remained denied.",
         evidenceRefs: ["ssh-correction", "ssh-retest", "ssh-negative"],
         limitation: "The boundary proves command access to one synthetic account and file.",
         verification: "lab-demonstrated"
@@ -2369,7 +2369,7 @@ export const projects: PortfolioProject[] = [
         title: "Remote identity and file check",
         kind: "result",
         caption:
-          "After the mode correction, the server returns the allowed account, ARM64 architecture, and controlled sentinel line.",
+          "After the mode correction, the server returns the allowed account, ARM64 architecture, and controlled test line.",
         claimIds: ["ssh-mode-01", "ssh-boundary-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2384,7 +2384,7 @@ export const projects: PortfolioProject[] = [
         title: "New-client retest",
         kind: "result",
         caption:
-          "A separate disposable client repeats the account and sentinel-file check.",
+          "A separate disposable client repeats the account and test-file check.",
         claimIds: ["ssh-boundary-01"],
         privacyClass: "public-sanitized",
         origin: "captured",

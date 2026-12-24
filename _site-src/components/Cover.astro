@@ -1,0 +1,23 @@
+---
+import { covers } from "../data/covers";
+
+interface Props {
+  slug: string;
+  /** Cards already have a text title, so their drawing is hidden from screen readers. */
+  decorative?: boolean;
+  wide?: boolean;
+}
+const { slug, decorative = true, wide = false } = Astro.props;
+const cover = covers[slug];
+if (!cover) throw new Error(`No cover for ${slug}`);
+---
+
+<span class:list={["cover", { wide }]} style={`background:${cover.color}`}>
+  <svg
+    viewBox="0 0 800 500"
+    role={decorative ? undefined : "img"}
+    aria-hidden={decorative ? "true" : undefined}
+    aria-label={decorative ? undefined : cover.label}
+    set:html={cover.art}
+  />
+</span>

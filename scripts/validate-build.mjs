@@ -7,15 +7,15 @@ const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const distRoot = join(repoRoot, ".site-dist");
 const errors = [];
 const { projects } = await import(new URL("../_site-src/data/projects.ts", import.meta.url));
-const { claimRegister, credentials } = await import(
+const { claimRegister, credentials, skills } = await import(
   new URL("../_site-src/data/site.ts", import.meta.url)
 );
-const { maximumAttachmentBytes, validateAttachmentMetadata } = await import(
-  new URL("../_site-src/scripts/contact-validation.ts", import.meta.url)
+const { caseCopy, featuredLab, keyLines, rowLabs, sideLabs } = await import(
+  new URL("../_site-src/data/case-copy.ts", import.meta.url)
 );
+const { covers } = await import(new URL("../_site-src/data/covers.ts", import.meta.url));
 const deployScript = readFileSync(join(repoRoot, "deploy.sh"), "utf8");
-const contactScript = readFileSync(join(repoRoot, "_site-src/scripts/portrait-home.ts"), "utf8");
-const siteScript = readFileSync(join(repoRoot, "_site-src/scripts/site.ts"), "utf8");
+const stylesheet = readFileSync(join(repoRoot, "_site-src/styles/site.css"), "utf8");
 
 function assert(condition, message) {
   if (!condition) errors.push(message);
@@ -39,22 +39,7 @@ function isDownloadableExecutionArtifact(artifact) {
 }
 
 assert(existsSync(distRoot), "Build directory .site-dist does not exist.");
-assert(read("index.html").includes("project-preview"), "Featured projects must retain their evidence previews.");
-assert(siteScript.includes("viewer.showModal()") && siteScript.includes('aria-labelledby'), "Evidence enlargement must use a labelled modal dialog.");
 assert(existsSync(join(distRoot, ".nojekyll")), "Build output must include .nojekyll.");
-assert(validateAttachmentMetadata(null).valid, "An empty attachment must remain optional.");
-assert(
-  validateAttachmentMetadata({ name: "ticket.txt", size: 1024 }).valid,
-  "An allowlisted attachment must pass validation."
-);
-assert(
-  !validateAttachmentMetadata({ name: "script.ts", size: 1024 }).valid,
-  "An unsupported attachment extension must fail validation."
-);
-assert(
-  !validateAttachmentMetadata({ name: "large.pdf", size: maximumAttachmentBytes + 1 }).valid,
-  "An attachment over 10 MB must fail validation."
-);
 assert(
   /\bwork\.html\b/.test(deployScript) &&
     /\bmessage-sent\.html\b/.test(deployScript) &&
@@ -256,17 +241,16 @@ for (const [name, html] of [
 }
 
 for (const phrase of [
-  "Gary Virk · IT Specialist",
-  "Endpoint support and network troubleshooting.",
-  "I’m an IT specialist based in Mississauga, Ontario.",
-  "My work has covered Windows endpoints, Dell hardware, software support, imaging and deployment, and endpoint connectivity.",
-  "The case studies below show how I narrow down faults, document the work, and retest the fix.",
-  "View case studies",
-  "View résumé",
-  "View all work",
-  "Background",
-  "Field service and end-user support",
-  "Windows endpoints and networks",
+  "an IT specialist for Windows endpoints and networks",
+  "Selected labs",
+  "Experience",
+  "Education",
+  "Certifications",
+  "Cisco CCNA",
+  "CompTIA A+",
+  "CompTIA Network+",
+  "CompTIA CIOS",
+  "Skills",
   "i@garyvirk.com",
   "data-copy-email",
   "Field Service / End-User Support Technician",
@@ -281,66 +265,14 @@ for (const phrase of [
   "Bluum",
   "IT Systems &amp; Network Administration",
   "Cisco Networking Academy",
-  "Cisco CCNA",
-  "CompTIA A+",
-  "CompTIA Network+",
-  "CompTIA CIOS"
+  "valid to"
 ]) {
   assert(!home.includes(phrase), `Homepage contains an unverified or retired claim: ${phrase}`);
 }
 
-for (const phrase of [
-  'action="https://formsubmit.co/i@garyvirk.com"',
-  'method="POST"',
-  'enctype="multipart/form-data"',
-  'name="first_name"',
-  'name="last_name"',
-  'name="email"',
-  'name="message"',
-  'name="attachment"',
-  'name="_honey"',
-  'name="_next" value="https://garyvirk.com/message-sent.html"',
-  'name="_url" value="https://garyvirk.com/#contact"',
-  "Maximum 10 MB",
-  "Do not include passwords or sensitive personal information",
-  "Privacy details",
-  "data-contact-form",
-  "data-contact-file",
-  "data-contact-submit",
-  "data-contact-fallback",
-  "data-contact-fallback-note",
-  "Open this message in your email app"
-]) {
-  assert(home.includes(phrase), `Homepage contact form is missing required content: ${phrase}`);
-}
-for (const phrase of [
-  "contactServiceProbeTimeout",
-  "validateAttachmentMetadata",
-  'typeof window.AbortController !== "function"',
-  'method: "HEAD"',
-  'mode: "no-cors"',
-  "Couldn’t send the form right now.",
-  "Please check the form and try again.",
-  "Complete the required fields before sending.",
-  "prepareEmailFallback",
-  'addEventListener("invalid", markInvalidField, true)',
-  "Your message is filled in and ready to review before sending.",
-  "HTMLFormElement.prototype.submit.call(contactForm)"
-]) {
-  assert(contactScript.includes(phrase), `Contact resilience script is missing: ${phrase}`);
-}
-assert(
-  (contactScript.match(/formIsReadyToSend\(\)/g) || []).length >= 3,
-  "Contact form must revalidate immediately before native submission."
-);
 assert(
   messageSent.includes('name="robots" content="noindex, follow"'),
   "Message confirmation page must remain noindex."
-);
-assert(
-  messageSent.includes("Thanks for reaching out.") &&
-    messageSent.includes("The form was submitted through FormSubmit."),
-  "Message confirmation page is missing its submission confirmation."
 );
 assert(
   messageSent.includes("Message submitted | Gary Virk") &&
@@ -348,72 +280,52 @@ assert(
   "Message confirmation metadata overstates delivery."
 );
 assert(
-  !home.includes("delivered to my inbox") &&
-    !home.includes("All fields marked required must be completed."),
-  "Homepage contact copy still overstates delivery or uses retired instructions."
-);
-assert(
   !sitemap.includes("https://garyvirk.com/message-sent.html"),
   "Message confirmation page must not appear in the sitemap."
 );
 
 assert(
-  !home.includes("Portrait / 2026") &&
-    !home.includes("Move to inspect") &&
-    !home.includes("Move cursor") &&
-    !home.includes("portrait-cue"),
-  "Retired portrait labels remain on the homepage."
-);
-assert(!home.includes("I help people get back to work."), "Retired homepage headline remains.");
-assert(
-  !home.includes("Computers have been part of my life since I was a kid."),
-  "Retired childhood-story headline remains."
-);
-assert(!home.includes("Instrument Sans"), "Retired Instrument Sans remains in the homepage build.");
-assert(!home.includes("Instrument Serif"), "Retired Instrument Serif remains in the homepage build.");
-assert(!home.includes("© 2026"), "A static design year remains on the homepage.");
-assert(!home.includes("data-view-panel"), "The retired hidden-panel homepage is still present.");
-assert(
   home.includes('href="/work.html"') && home.includes('href="/resume.html"'),
   "Homepage primary routes are missing."
 );
 
-for (const phrase of [
-  "Detailed case studies",
-  "Supporting labs",
-  "Support notes",
-  "Windows endpoint connectivity triage",
-  "Validating a network access rule change",
-  "DHCP failure isolation",
-  "Four packet captures, four network faults",
-  "Network inventory drift",
-  "TLS certificate and hostname triage",
-  "SMB authentication and share permissions",
-  "Tracing an HTTP 502 through a reverse proxy",
-  "SSH access and private-key permissions",
-  "Endpoint application deployment and rollback",
-  "macOS enrollment and FileVault support guide",
-  "Laptop boot and storage troubleshooting guide",
-  "Enterprise Wi-Fi troubleshooting guide",
-  "Technical note",
-  "Vendor sources and labelled aids",
-  "View the ACL case study",
-  "Fault",
-  "Decisive check",
-  "Retest"
-]) {
-  assert(work.includes(phrase), `Work index is missing required content: ${phrase}`);
+const publishedProjects = projects.filter((project) => project.releaseState === "published");
+for (const project of publishedProjects) {
+  const copy = caseCopy[project.slug];
+  assert(Boolean(copy), `${project.slug} has no page copy.`);
+  assert(Boolean(covers[project.slug]), `${project.slug} has no cover drawing.`);
+  assert(work.includes(`href="/work/${project.slug}.html"`), `Work index does not link to ${project.slug}.`);
+  for (const id of copy?.lead ?? []) {
+    assert(project.evidence.some((item) => item.id === id), `${project.slug} copy names an unknown artifact: ${id}.`);
+  }
+}
+const publishedSlugs = new Set(publishedProjects.map((project) => project.slug));
+for (const slug of Object.keys(caseCopy)) {
+  assert(publishedSlugs.has(slug), `Page copy exists for a project that is not published: ${slug}.`);
+}
+for (const slug of [featuredLab, ...sideLabs, ...rowLabs]) {
+  assert(home.includes(`href="/work/${slug}.html"`), `Homepage does not link to ${slug}.`);
+}
+// A highlighted line must be a real line of the published excerpt.
+for (const [id, lines] of Object.entries(keyLines)) {
+  const item = publishedProjects.flatMap((project) => project.evidence).find((entry) => entry.id === id);
+  for (const line of lines) {
+    assert(item?.excerpt?.split("\n").includes(line), `Highlighted line is not in the excerpt for ${id}: ${line}`);
+  }
 }
 assert(
-  work.includes("broken-users-https-timeout.png") &&
-    work.includes("broken-router-deny-counter.png") &&
-    work.includes("corrected-users-https-pass.png"),
-  "Work index is missing the sanitized fault, check, and retest evidence sequence."
+  (work.match(/<li data-area="(?:networking|endpoint-support|systems)"/g) || []).length === publishedProjects.length,
+  "Work index does not list every published project once with a known area."
 );
+// A skill must name where it was used, and any lab it names must be published.
+for (const skill of skills) {
+  assert(skill.onSite || skill.labs?.length > 0, `Skill has no source: ${skill.name}.`);
+  for (const slug of skill.labs ?? []) assert(publishedSlugs.has(slug), `Skill ${skill.name} names an unpublished lab: ${slug}.`);
+}
+assert(work.includes("They are not lab results."), "Work index does not separate guides from labs.");
 assert(
-  work.includes("Employer records are not published.") &&
-    work.includes("Generated images are labelled and used"),
-  "Work index is missing the generated-image evidence boundary."
+  work.includes("Nothing here comes from an employer’s systems or tickets."),
+  "Work index is missing its employer-records statement."
 );
 
 const publishedPacketEvidencePaths = [
@@ -519,15 +431,13 @@ for (const phrase of [
   "Dell Canada assignment at Cummins",
   "May 2023 to December 2025",
   "Computer Systems Technician - Networking",
-  "Print or save as PDF",
-  "Windows endpoint connectivity triage",
-  "Validating a network access rule change"
+  "Print or save as PDF"
 ]) {
-  assert(resume.includes(phrase), `Résumé is missing required content: ${phrase}`);
+  assert(resume.includes(phrase), `Resume is missing required content: ${phrase}`);
 }
-assert(!resume.includes("Bluum"), "Résumé contains an unverified employment entry.");
-assert(!resume.includes("more than three years"), "Résumé contains an unsupported duration claim.");
-assert(!resume.includes(".pdf"), "Résumé page still links to a stale PDF.");
+assert(!resume.includes("Bluum"), "Resume contains an unverified employment entry.");
+assert(!resume.includes("more than three years"), "Resume contains an unsupported duration claim.");
+assert(!resume.includes(".pdf"), "Resume page still links to a stale PDF.");
 
 const selectedSlugs = [
   "windows-endpoint-readiness",
@@ -545,30 +455,25 @@ const selectedSlugs = [
 for (const slug of selectedSlugs) {
   const casePath = `work/${slug}.html`;
   const casePage = read(casePath);
-  assert(casePage.includes("Evidence from the lab"), `${casePath} has no evidence section.`);
-  assert(casePage.includes("What changed, and what this lab does not prove"), `${casePath} has no result boundary.`);
-  assert(casePage.includes("What the evidence supports"), `${casePath} has no claim check.`);
-  assert(casePage.includes("Selected evidence on this page"), `${casePath} has no publication label.`);
-  assert(casePage.includes('aria-label="Case summary"'), `${casePath} has no concise case summary.`);
-  assert(casePage.includes("Project record:"), `${casePath} does not label its project record.`);
-  assert(
-    casePage.includes("What was built and checked."),
-    `${casePath} repeats or omits the concise project-scope section.`
-  );
+  const project = projects.find((item) => item.slug === slug);
+  assert(casePage.includes('aria-label="Lab summary"'), `${casePath} has no summary.`);
+  assert(casePage.includes("Result and limits"), `${casePath} has no result and limits section.`);
   assert(!casePage.includes("My role:"), `${casePath} contains an unsupported personal-ownership label.`);
+  // Every published claim must appear with a working link to its evidence.
+  for (const claim of project.claims) {
+    for (const ref of claim.evidenceRefs) {
+      assert(
+        casePage.includes(`href="#evidence-${ref}"`) && casePage.includes(`id="evidence-${ref}"`),
+        `${casePath} does not link claim ${claim.id} to evidence ${ref}.`
+      );
+    }
+  }
   assert(
-    casePage.includes('id="evidence-') &&
-      casePage.includes('href="#evidence-') &&
-      casePage.includes('id="claim-'),
-    `${casePath} does not link claims to labelled evidence.`
-  );
-  assert(
-    (casePage.match(/class="evidence-card/g) || []).length >=
-      (slug === "packet-triage-library" || slug === "dhcp-failure-isolation" ? 1 : 3),
+    (casePage.match(/id="evidence-/g) || []).length >= 3,
     `${casePath} does not contain enough selected evidence.`
   );
   if (slug !== "packet-triage-library") {
-    assert(casePage.includes("data-project-visualization"), `${casePath} has no interactive diagnostic view.`);
+    assert(casePage.includes("data-state-picker"), `${casePath} has no fault and retest view.`);
   }
   assert(
     sitemap.includes(`https://garyvirk.com/${casePath}`),
@@ -599,48 +504,27 @@ const technicalNoteSlugs = [
   "laptop-boot-storage-triage",
   "enterprise-wifi-triage"
 ];
-const technicalNoteStructures = new Map([
-  ["macos-enrollment-filevault", { className: "macos-flow", commandCards: 0 }],
-  ["laptop-boot-storage-triage", { className: "hardware-tree", commandCards: 0 }],
-  ["enterprise-wifi-triage", { className: "wifi-ladder", commandCards: 1 }]
-]);
-
 for (const slug of technicalNoteSlugs) {
   const notePath = `work/${slug}.html`;
   const notePage = read(notePath);
   for (const phrase of [
-    "Technical note, not an executed lab",
-    "Official vendor documentation",
-    "Clearly labelled diagrams and worksheets",
-    "Primary sources",
-    "Guidance used for this note",
-    "Each conclusion points back to a cited source",
-    "Explanatory aid"
+    "Support guide",
+    "It is not a lab result or a repair record.",
+    "Example, not captured output",
+    "Sources"
   ]) {
-    assert(notePage.includes(phrase), `${notePath} is missing its note boundary: ${phrase}`);
+    assert(notePage.includes(phrase), `${notePath} is missing its guide boundary: ${phrase}`);
   }
-  assert(
-    !notePage.includes("These are allowlisted, sanitized excerpts from the controlled project record"),
-    `${notePath} incorrectly describes a controlled execution record.`
-  );
+  assert(!notePage.includes("Captured in the lab"), `${notePath} presents an example as captured output.`);
   assert(
     (notePage.match(/href="https:\/\/(?:learn\.microsoft\.com|support\.apple\.com|www\.dell\.com)/g) || []).length >= 2,
     `${notePath} does not contain enough visible primary-source links.`
   );
-  const noteStructure = technicalNoteStructures.get(slug);
-  assert(notePage.includes(`class="${noteStructure.className}"`), `${notePath} is missing its distinct semantic note structure.`);
   assert(
-    (notePage.match(/<pre><code>/g) || []).length === noteStructure.commandCards,
+    (notePage.match(/<pre/g) || []).length === (slug === "enterprise-wifi-triage" ? 1 : 0),
     `${notePath} renders a reconstructed record as terminal output or has an unexpected command block.`
   );
-  assert(notePage.includes('class="evidence-record"'), `${notePath} has no semantic reconstructed record.`);
-  assert(notePage.includes('aria-label="Case summary"'), `${notePath} has no concise case summary.`);
-  assert(
-    notePage.includes('class="claim-reference-list"') &&
-      notePage.includes('href="#source-') &&
-      notePage.includes('id="source-'),
-    `${notePath} claim footer does not link its cited sources.`
-  );
+  assert(notePage.includes('id="source-'), `${notePath} does not list its cited sources.`);
   assert(
     sitemap.includes(`https://garyvirk.com/${notePath}`),
     `sitemap.xml has no URL for ${notePath}.`
@@ -661,14 +545,14 @@ for (const withheldSlug of ["intune-win32-deployment", "active-directory-recover
 const inventoryPath = "work/network-inventory-drift.html";
 const inventoryPage = read(inventoryPath);
 assert(!inventoryPage.includes('name="robots" content="noindex, follow"'), "Published inventory route must be indexable.");
-assert(inventoryPage.includes("Evidence from the lab"), "Published inventory route has no evidence section.");
+assert(inventoryPage.includes('id="evidence"'), "Published inventory route has no evidence section.");
 assert(
   sitemap.includes(`https://garyvirk.com/${inventoryPath}`),
   "Published inventory route must appear in the sitemap."
 );
 
 assert(robots.includes("Sitemap: https://garyvirk.com/sitemap.xml"), "robots.txt has no sitemap.");
-assert(sitemap.includes("https://garyvirk.com/resume.html"), "sitemap.xml has no résumé URL.");
+assert(sitemap.includes("https://garyvirk.com/resume.html"), "sitemap.xml has no resume URL.");
 assert(sitemap.includes("https://garyvirk.com/work.html"), "sitemap.xml has no work index URL.");
 assert(cname === "garyvirk.com", "CNAME must remain exactly garyvirk.com.");
 
@@ -716,7 +600,7 @@ if (existsSync(distRoot)) {
   const htmlFiles = files.filter((file) => file.endsWith(".html"));
   const combinedHtml = htmlFiles.map((file) => readFileSync(file, "utf8")).join("\n");
   for (const claim of claimRegister) {
-    if (claim.verification !== "verified") {
+    if (!["verified", "documented", "self-reported"].includes(claim.verification)) {
       assert(
         !combinedHtml.includes(claim.publicWording),
         `Public copy contains an unverified profile claim: ${claim.id}.`
@@ -724,7 +608,7 @@ if (existsSync(distRoot)) {
     }
   }
   for (const credential of credentials) {
-    if (credential.verification !== "verified") {
+    if (!["verified", "documented", "self-reported"].includes(credential.verification)) {
       assert(
         !combinedHtml.includes(credential.name),
         `Public copy contains an unverified credential: ${credential.name}.`
@@ -762,6 +646,24 @@ if (existsSync(distRoot)) {
   ];
   for (const phrase of forbiddenCopy) {
     assert(!combinedHtml.includes(phrase), `Public copy contains a blocked phrase: ${phrase}`);
+  }
+
+  // Design consistency: one font family, one size scale, two weights, one header.
+  const sizes = new Set([...stylesheet.matchAll(/font-size:\s*([^;}]+)/g)].map((match) => match[1].trim()));
+  for (const size of sizes) {
+    assert(
+      /^var\(--size-[1-6]\)$/.test(size) || ["38px", "30px"].includes(size),
+      `Stylesheet uses a font size outside the scale: ${size}.`
+    );
+  }
+  for (const [, weight] of stylesheet.matchAll(/font-weight:\s*([^;}]+)/g)) {
+    assert(["400", "500"].includes(weight.trim()), `Stylesheet uses a font weight outside the scale: ${weight}.`);
+  }
+  for (const file of htmlFiles) {
+    const html = readFileSync(file, "utf8");
+    const name = file.slice(distRoot.length + 1);
+    assert(html.includes('<header class="top">'), `${name} does not use the shared header.`);
+    assert(!/r(?:é|&#233;|&eacute;)sum/i.test(html), `${name} spells resume with an accent.`);
   }
 
   const textFiles = files.filter((file) => /\.(html|js|css|xml|txt|json|svg)$/i.test(file));
