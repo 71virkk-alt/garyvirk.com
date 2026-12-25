@@ -705,11 +705,13 @@ if (existsSync(distRoot)) {
     const html = readFileSync(file, "utf8");
     const name = file.slice(distRoot.length + 1);
     assert(html.includes('<header class="top">'), `${name} does not use the shared header.`);
+    assert(html.includes("data-menu") && html.includes('name="format-detection"') && html.includes('rel="apple-touch-icon"'), `${name} is missing its phone menu or iPhone settings.`);
     assert(!/r(?:é|&#233;|&eacute;)sum/i.test(html), `${name} spells resume with an accent.`);
   }
 
   const textFiles = files.filter((file) => /\.(html|js|css|xml|txt|json|svg)$/i.test(file));
   const combined = textFiles.map((file) => readFileSync(file, "utf8")).join("\n");
+  assert(combined.includes("-webkit-text-size-adjust:100%"), "The build dropped the rule that stops iPhones enlarging text in landscape.");
   const privateTokens = [
     "20-elite-projects",
     "_reference/",

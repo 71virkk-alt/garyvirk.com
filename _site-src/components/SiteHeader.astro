@@ -1,18 +1,32 @@
 ---
+import { profile } from "../data/site";
+
 interface Props {
   current?: "work" | "resume";
 }
 const { current } = Astro.props;
+const links = [
+  { label: "Work", href: "/work.html", current: current === "work" },
+  { label: "Experience", href: "/#experience", current: false },
+  { label: "Resume", href: "/resume.html", current: current === "resume" }
+];
 ---
 
 <header class="top">
   <div class="wrap">
     <a class="name" href="/">Gary Virk</a>
-    <nav aria-label="Main">
-      <a href="/work.html" aria-current={current === "work" ? "page" : undefined}>Work</a>
-      <a class="wide" href="/#experience">Experience</a>
-      <a href="/resume.html" aria-current={current === "resume" ? "page" : undefined}>Resume</a>
+    <nav class="bar" aria-label="Main">
+      {links.map((link) => <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>)}
     </nav>
     <a class="pill solid" href="/#contact">Contact</a>
+    <!-- Phones only. Opens without JavaScript. -->
+    <details class="menu" data-menu>
+      <summary aria-label="Menu"><i></i></summary>
+      <nav aria-label="Menu">
+        {links.map((link) => <a href={link.href} aria-current={link.current ? "page" : undefined}>{link.label}</a>)}
+        <a href="/#contact">Contact</a>
+        <a href={profile.linkedin} rel="noopener noreferrer">LinkedIn</a>
+      </nav>
+    </details>
   </div>
 </header>

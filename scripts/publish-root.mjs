@@ -21,6 +21,7 @@ const publicFiles = [
   "robots.txt",
   "sitemap.xml",
   "favicon.svg",
+  "apple-touch-icon.png",
   "site.webmanifest"
 ];
 const publicDirectories = [

@@ -23,7 +23,7 @@ const marks = {
 <ul class:list={["certs", { grid }]}>
   {credentials.map((item) => (
     <li>
-      <svg class={item.issuer} viewBox={marks[item.issuer].box} aria-hidden="true"><path d={marks[item.issuer].path} /></svg>
+      <div class="mark-tile"><svg class={item.issuer} viewBox={marks[item.issuer].box} aria-hidden="true"><path d={marks[item.issuer].path} /></svg></div>
       <h3>{item.name}</h3>
       <p class="dim">{item.detail}</p>
     </li>

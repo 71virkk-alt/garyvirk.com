@@ -62,12 +62,15 @@ const personSchema = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
+    <!-- Stops iPhones from turning IP addresses and dates into links. -->
+    <meta name="format-detection" content="telephone=no, date=no, address=no, email=no" />
     <meta name="description" content={description} />
     <meta name="author" content={profile.name} />
     <meta name="robots" content={noIndex ? "noindex, follow" : "index, follow"} />
     <link rel="canonical" href={canonical} />
     <link rel="preload" href={fontFile} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Gary Virk" />

@@ -10,7 +10,7 @@ const { items, label } = Astro.props;
   {items.map((item) => (
     <div>
       <dt>{item.label}</dt>
-      <dd>{item.value}</dd>
+      <dd>{item.value.split(/(End-User)/).map((part) => part === "End-User" ? <span class="nowrap">{part}</span> : part)}</dd>
     </div>
   ))}
 </dl>

@@ -46,7 +46,7 @@ const skillGroups = [
     <section class="wrap split job" aria-labelledby="r-experience">
       <h2 id="r-experience">Experience</h2>
       <div>
-        <h3>{job.role}</h3>
+        <h3 class="role">{job.role}</h3>
         <p class="dim">{job.company}<br />{job.assignment}<br />{job.location}, {job.period}</p>
         <ul class="rows">{job.highlights.map((line) => <li>{line}</li>)}</ul>
       </div>
