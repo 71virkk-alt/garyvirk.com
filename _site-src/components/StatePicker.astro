@@ -17,13 +17,16 @@ const first = Math.max(
   0,
   view.states.findIndex((state) => Object.values(state.nodeStates).includes("failed"))
 );
+// Lets the switch above the drawing move this list to the matching state.
+const phaseOf = (state: ProjectVisualization["states"][number]) =>
+  state.label === "After the fix" ? "fixed" : state.label === "Before the fault" ? "before" : view.states.indexOf(state) === first ? "fault" : undefined;
 ---
 
 <fieldset class="states" data-state-picker>
-  <legend class="dim">Choose a state to see where the request stops.</legend>
+  <legend class="dim">The same lab, step by step. Choose one of the recorded states.</legend>
   {view.states.map((state, index) => (
     <>
-      <input type="radio" name={`${slug}-state`} id={`${slug}-${state.id}`} checked={index === first} />
+      <input type="radio" name={`${slug}-state`} id={`${slug}-${state.id}`} checked={index === first} data-phase={phaseOf(state)} />
       <label for={`${slug}-${state.id}`}>{state.label}</label>
     </>
   ))}

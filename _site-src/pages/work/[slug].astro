@@ -5,9 +5,11 @@ import Facts from "../../components/Facts.astro";
 import Output from "../../components/Output.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
 import StatePicker from "../../components/StatePicker.astro";
+import StateSwitch from "../../components/StateSwitch.astro";
 import Title from "../../components/Title.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCopy } from "../../data/case-copy";
+import { covers } from "../../data/covers";
 import { publicProjects, type PortfolioProject } from "../../data/projects";
 
 export function getStaticPaths() {
@@ -18,6 +20,7 @@ type Props = { project: PortfolioProject };
 const { project } = Astro.props as Props;
 const copy = getCopy(project.slug);
 const guide = project.kind === "technical-note";
+const cover = covers[project.slug];
 const byId = new Map(project.evidence.map((item) => [item.id, item]));
 const lead = copy.lead.flatMap((id) => byId.get(id) ?? []);
 const rest = project.evidence.filter((item) => !copy.lead.includes(item.id));
@@ -50,14 +53,22 @@ const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).fi
   canonicalPath={`/work/${project.slug}.html`}
   current="work"
 >
-  <main id="main">
+  <main id="main" style={`--accent:${cover?.color}`}>
     <article>
       <div class="wrap open case">
         <h1><Title text={copy.title} /></h1>
         <p class="lede">{copy.lede}</p>
         <p class="meta small dim">{guide ? "Support guide" : "Lab"}, {copy.area.toLowerCase()}. {copy.tools}.</p>
         <Facts items={copy.facts} label={guide ? "Guide summary" : "Lab summary"} />
-        <Cover slug={project.slug} decorative={false} wide />
+        {cover?.after ? (
+          <fieldset class="states flip">
+            <StateSwitch name="drawing" legend="White marks the fault. Switch to see the lab after the fix." />
+            <Cover slug={project.slug} wide />
+            <p class="caption swap"><span>{cover.before} </span><span>{cover.after}</span></p>
+          </fieldset>
+        ) : (
+          <Cover slug={project.slug} decorative={false} wide />
+        )}
       </div>
 
       <div class="wrap body">

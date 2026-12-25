@@ -1,0 +1,15 @@
+---
+// Two radio buttons that move the drawings after them from the fault to the
+// recorded result. It works without JavaScript.
+interface Props {
+  name: string;
+  legend: string;
+}
+const { name, legend } = Astro.props;
+---
+
+<legend class="dim">{legend}</legend>
+<input type="radio" name={name} id={`${name}-fault`} class="to-fault" checked />
+<label for={`${name}-fault`}>With the fault</label>
+<input type="radio" name={name} id={`${name}-fixed`} class="to-fixed" />
+<label for={`${name}-fixed`}>After the fix</label>

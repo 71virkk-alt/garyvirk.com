@@ -44,3 +44,34 @@ if (tocSections.length) {
   }, { passive: true });
   update();
 }
+
+// Keep the chosen area in the address, so a filtered list can be shared.
+const areaInputs = [...document.querySelectorAll<HTMLInputElement>('input[name="area"]')];
+if (areaInputs.length) {
+  const wanted = new URLSearchParams(location.search).get("area");
+  const match = areaInputs.find((input) => input.id === `area-${wanted}`);
+  if (match) match.checked = true;
+  areaInputs.forEach((input) => {
+    input.addEventListener("change", () => {
+      const area = input.id.replace("area-", "");
+      history.replaceState(null, "", area === "all" ? location.pathname : `?area=${area}`);
+    });
+  });
+}
+
+// On a lab page, the switch above the drawing and the step-by-step list agree.
+const picker = document.querySelector("[data-state-picker]");
+const phase = (name: string) => picker?.querySelector<HTMLInputElement>(`[data-phase="${name}"]`);
+const drawing = {
+  fault: document.querySelector<HTMLInputElement>("#drawing-fault"),
+  fixed: document.querySelector<HTMLInputElement>("#drawing-fixed")
+};
+if (picker && drawing.fault && drawing.fixed) {
+  drawing.fault.addEventListener("change", () => { const item = phase("fault"); if (item) item.checked = true; });
+  drawing.fixed.addEventListener("change", () => { const item = phase("fixed") ?? phase("before"); if (item) item.checked = true; });
+  picker.addEventListener("change", (event) => {
+    const name = (event.target as HTMLInputElement).dataset.phase;
+    const match = name === "fault" ? drawing.fault : name === "fixed" ? drawing.fixed : null;
+    if (match) match.checked = true;
+  });
+}

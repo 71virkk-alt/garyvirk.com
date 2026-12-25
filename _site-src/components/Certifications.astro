@@ -1,6 +1,12 @@
 ---
 import { credentials } from "../data/site";
 
+interface Props {
+  /** Four columns with larger marks, for the homepage. */
+  grid?: boolean;
+}
+const { grid = false } = Astro.props;
+
 // Single-colour marks from Simple Icons, cropped to the artwork.
 const marks = {
   cisco: {
@@ -14,7 +20,7 @@ const marks = {
 };
 ---
 
-<ul class="certs">
+<ul class:list={["certs", { grid }]}>
   {credentials.map((item) => (
     <li>
       <svg class={item.issuer} viewBox={marks[item.issuer].box} aria-hidden="true"><path d={marks[item.issuer].path} /></svg>

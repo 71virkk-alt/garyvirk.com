@@ -2,20 +2,26 @@
 import Cover from "./Cover.astro";
 import Title from "./Title.astro";
 import { getCopy } from "../data/case-copy";
+import { covers } from "../data/covers";
 
 interface Props {
   slug: string;
   large?: boolean;
   summary?: boolean;
-  heading?: "h2" | "h3";
+  /** Adds the line that changes with the drawing. */
+  states?: boolean;
+  /** Position in a group, so the group changes state in sequence. */
+  order?: number;
 }
-const { slug, large = false, summary = true } = Astro.props;
+const { slug, large = false, summary = true, states = false, order = 0 } = Astro.props;
 const copy = getCopy(slug);
+const cover = covers[slug];
 ---
 
-<a class:list={["card", { large }]} href={`/work/${slug}.html`}>
+<a class:list={["card", { large }]} href={`/work/${slug}.html`} style={order ? `--order:${order}` : undefined}>
   <Cover slug={slug} />
   <h3><Title text={copy.title} /></h3>
   {summary && <p class="dim">{copy.summary}</p>}
+  {states && <span class="swap dim small"><span>{cover?.before} </span><span>{cover?.after}</span></span>}
   <p class="meta small">{copy.tools}</p>
 </a>

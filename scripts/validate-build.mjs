@@ -319,6 +319,35 @@ for (const slug of Object.keys(caseCopy)) {
 for (const slug of [featuredLab, ...sideLabs, ...rowLabs]) {
   assert(home.includes(`href="/work/${slug}.html"`), `Homepage does not link to ${slug}.`);
 }
+// Every lab drawing has a fault and a fixed state, each with its own sentence.
+for (const project of publishedProjects) {
+  const cover = covers[project.slug];
+  const lab = project.kind === "executed-lab";
+  assert(
+    Boolean(cover?.before && cover?.after) === lab,
+    `${project.slug} drawing must have both state captions if it is a lab, and none if it is a guide.`
+  );
+  assert(
+    !lab || /class="(?:fixed|mark)"/.test(cover.art),
+    `${project.slug} drawing has no fixed state.`
+  );
+}
+// The line at the top of the homepage points to the lab it comes from.
+assert(home.includes('id="trace-fix"') && home.includes("From my lab: one rule blocks every user."), "Homepage has no labelled lab line.");
+// The redrawn topology must keep every value of the published diagram.
+const topologySource = readFileSync(
+  join(distRoot, "work-assets/evidence/network-access-control/packet-tracer/topology.svg"),
+  "utf8"
+);
+const aclPage = read("work/network-access-control.html");
+for (const value of [
+  "edge-r1-pt", "PT8200", "access-sw1", "2960", "802.1Q trunk", "Fa0/1",
+  "VLAN 10", "VLAN 20", "VLAN 30", "VLAN 40",
+  "10.20.10.0/24", "10.20.20.0/24", "10.20.30.0/24", "10.20.40.0/24",
+  "users-pc", "admin-pc", "app-server", "guest-pc"
+]) {
+  assert(topologySource.includes(value) && aclPage.includes(value), `Redrawn topology does not match the record: ${value}.`);
+}
 // A highlighted line must be a real line of the published excerpt.
 for (const [id, lines] of Object.entries(keyLines)) {
   const item = publishedProjects.flatMap((project) => project.evidence).find((entry) => entry.id === id);

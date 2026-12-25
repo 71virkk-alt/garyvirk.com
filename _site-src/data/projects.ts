@@ -316,7 +316,7 @@ export const projects: PortfolioProject[] = [
         },
         {
           id: "retest",
-          label: "Retest",
+          label: "After the fix",
           summary: "A fresh session starts on the expected network and all four checks pass.",
           artifactIds: ["win-dns-retest", "win-rollback"],
           nodeStates: { adapter: "normal", route: "normal", dns: "normal", tcp: "normal" }
@@ -584,21 +584,21 @@ export const projects: PortfolioProject[] = [
       states: [
         {
           id: "baseline",
-          label: "Baseline",
+          label: "Before the fault",
           summary: "User HTTPS reaches the server and the guest boundary remains closed.",
           artifactIds: ["acl-baseline-screen"],
           nodeStates: { users: "normal", acl: "normal", server: "normal", guest: "normal" }
         },
         {
           id: "inserted-fault",
-          label: "Inserted fault",
+          label: "With the fault",
           summary: "The earlier deny matches the user request before the intended permit.",
           artifactIds: ["acl-timeout-screen", "acl-deny-counter-screen"],
           nodeStates: { users: "normal", acl: "failed", server: "failed", guest: "normal" }
         },
         {
           id: "correction",
-          label: "Correction",
+          label: "After the fix",
           summary: "Removing sequence 5 restores HTTPS without changing the guest boundary.",
           artifactIds: ["acl-corrected-screen", "acl-permit-counter-screen", "acl-guest-boundary-screen"],
           nodeStates: { users: "normal", acl: "changed", server: "normal", guest: "normal" }
@@ -759,7 +759,7 @@ export const projects: PortfolioProject[] = [
       states: [
         {
           id: "healthy",
-          label: "Healthy",
+          label: "Before the fault",
           summary: "One server completes the four-message exchange with the reviewed router and DNS values.",
           artifactIds: ["dhcp-flow", "dhcp-retest"],
           nodeStates: { discover: "normal", offer: "normal", request: "normal", ack: "normal" }
@@ -1670,7 +1670,7 @@ export const projects: PortfolioProject[] = [
       states: [
         {
           id: "baseline",
-          label: "Baseline",
+          label: "Before the fault",
           summary: "All declared targets are present and no additional target is observed.",
           artifactIds: ["inventory-baseline-map"],
           nodeStates: { router: "normal", workstation: "normal", backup: "normal", printer: "normal", "new-device": "unknown" }
@@ -1684,7 +1684,7 @@ export const projects: PortfolioProject[] = [
         },
         {
           id: "retest",
-          label: "Retest",
+          label: "After the fix",
           summary: "The declared devices and addresses return, and the comparison reports zero findings.",
           artifactIds: ["inventory-correction-map", "inventory-evaluation"],
           nodeStates: { router: "normal", workstation: "normal", backup: "normal", printer: "normal", "new-device": "unknown" }
@@ -1853,7 +1853,7 @@ export const projects: PortfolioProject[] = [
         },
         {
           id: "verified",
-          label: "Verified retest",
+          label: "After the fix",
           summary: "Hostname and issuer checks pass, and the service returns HTTP 200.",
           artifactIds: ["tls-certificate-check", "tls-retest"],
           nodeStates: { tcp: "normal", hostname: "normal", issuer: "normal", https: "normal" }
@@ -2051,7 +2051,7 @@ export const projects: PortfolioProject[] = [
         },
         {
           id: "retest",
-          label: "Retest",
+          label: "After the fix",
           summary: "The intended share and group change allows the file read in a new session.",
           artifactIds: ["smb-config", "smb-correction", "smb-retest", "smb-negative-boundary"],
           nodeStates: { service: "normal", auth: "normal", share: "changed", filesystem: "changed", file: "normal" }
@@ -2233,7 +2233,7 @@ export const projects: PortfolioProject[] = [
         },
         {
           id: "retest",
-          label: "Retest",
+          label: "After the fix",
           summary: "The proxy targets port 8081 and the health response passes twice.",
           artifactIds: ["proxy-config", "proxy-correction", "proxy-retest"],
           nodeStates: { client: "normal", proxy: "normal", upstream: "changed", backend: "normal" }
@@ -2453,7 +2453,7 @@ export const projects: PortfolioProject[] = [
         },
         {
           id: "retest",
-          label: "Retest",
+          label: "After the fix",
           summary: "At mode 0600, the allowed account completes the remote checks while an unknown account remains denied.",
           artifactIds: ["ssh-mode-correction", "ssh-correction", "ssh-retest", "ssh-negative"],
           nodeStates: { service: "normal", "key-mode": "changed", "key-match": "normal", account: "normal", command: "normal" }
@@ -2658,7 +2658,7 @@ export const projects: PortfolioProject[] = [
       states: [
         {
           id: "baseline",
-          label: "Baseline",
+          label: "Before the fault",
           summary: "Healthy 1.0.0 is active before a new release is introduced.",
           artifactIds: ["deployment-rollback-retest"],
           nodeStates: {
@@ -2697,7 +2697,7 @@ export const projects: PortfolioProject[] = [
         },
         {
           id: "corrected",
-          label: "Corrected retest",
+          label: "After the fix",
           summary: "Release 2.0.1 passes in a new process, and a later rerun makes no activation change.",
           artifactIds: [
             "deployment-correction",

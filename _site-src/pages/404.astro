@@ -1,4 +1,5 @@
 ---
+import Cover from "../components/Cover.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
@@ -11,6 +12,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <a class="pill solid" href="/work.html">See all work</a>
         <a class="pill" href="/">Go to the homepage</a>
       </div>
+      <div class="lost"><Cover slug="not-found" decorative={false} wide carry={false} /></div>
     </div>
   </main>
 </BaseLayout>

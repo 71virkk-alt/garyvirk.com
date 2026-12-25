@@ -6,13 +6,15 @@ interface Props {
   /** Cards already have a text title, so their drawing is hidden from screen readers. */
   decorative?: boolean;
   wide?: boolean;
+  /** Lets the browser carry this drawing from one page to the next. */
+  carry?: boolean;
 }
-const { slug, decorative = true, wide = false } = Astro.props;
+const { slug, decorative = true, wide = false, carry = true } = Astro.props;
 const cover = covers[slug];
 if (!cover) throw new Error(`No cover for ${slug}`);
 ---
 
-<span class:list={["cover", { wide }]} style={`background:${cover.color}`}>
+<span class:list={["cover", { wide }]} style={`background:${cover.color}${carry ? `;view-transition-name:cover-${slug}` : ""}`}>
   <svg
     viewBox="0 0 800 500"
     role={decorative ? undefined : "img"}

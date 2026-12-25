@@ -1,0 +1,32 @@
+---
+// The access-list lab topology, redrawn as text and lines so it stays readable
+// on a phone. Every value comes from packet-tracer/topology.svg, which is still
+// published and linked under the drawing.
+const zones = [
+  { name: "Users", vlan: "VLAN 10", subnet: "10.20.10.0/24", host: "users-pc, .10" },
+  { name: "Admin", vlan: "VLAN 20", subnet: "10.20.20.0/24", host: "admin-pc, .10" },
+  { name: "Servers", vlan: "VLAN 30", subnet: "10.20.30.0/24", host: "app-server, .80" },
+  { name: "Guests", vlan: "VLAN 40", subnet: "10.20.40.0/24", host: "guest-pc, .10" }
+];
+---
+
+<div class="topology">
+  <div class="node rules">
+    <p>edge-r1-pt</p>
+    <p class="small dim">PT8200 router, Gi0/0/0.10 to .40</p>
+    <p class="small">Access lists are applied here, inbound</p>
+  </div>
+  <p class="trunk small dim">802.1Q trunk</p>
+  <div class="node">
+    <p>access-sw1</p>
+    <p class="small dim">2960 switch, Fa0/1 trunk</p>
+  </div>
+  <ul>
+    {zones.map((zone) => (
+      <li>
+        <p>{zone.name}</p>
+        <p class="small dim">{zone.vlan}<br />{zone.subnet}<br />{zone.host}</p>
+      </li>
+    ))}
+  </ul>
+</div>

@@ -1,25 +1,33 @@
 ---
 import { getCopy } from "../data/case-copy";
+import { covers } from "../data/covers";
 import { skills } from "../data/site";
+
+const onSite = skills.filter((skill) => skill.onSite);
+const inLabs = skills.filter((skill) => skill.labs?.length);
 ---
 
-<table class="skills">
-  <thead>
-    <tr><th scope="col">Skill</th><th scope="col">Where I’ve used it</th></tr>
-  </thead>
-  <tbody>
-    {skills.map((skill) => (
-      <tr>
-        <th scope="row">{skill.name}</th>
-        <td>
-          <ul>
-            {skill.onSite && <li>On site at Cummins</li>}
-            {skill.labs?.map((slug) => (
-              <li><span class="dim">Lab: </span><a class="link" href={`/work/${slug}.html`}>{getCopy(slug).title}</a></li>
-            ))}
-          </ul>
-        </td>
-      </tr>
-    ))}
-  </tbody>
-</table>
+<div class="skillset">
+  <h3>On site at Cummins</h3>
+  <ul class="onsite">{onSite.map((skill) => <li>{skill.name}</li>)}</ul>
+  <h3 id="lab-skills">In my labs</h3>
+  <table class="skills" aria-labelledby="lab-skills">
+    <thead>
+      <tr><th scope="col">Skill</th><th scope="col">Where to see it</th></tr>
+    </thead>
+    <tbody>
+      {inLabs.map((skill) => (
+        <tr>
+          <th scope="row">{skill.name}</th>
+          <td>
+            <ul>
+              {skill.labs?.map((slug) => (
+                <li><a href={`/work/${slug}.html`}><i style={`background:${covers[slug]?.color}`} aria-hidden="true"></i><span class="link">{getCopy(slug).title}</span></a></li>
+              ))}
+            </ul>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
