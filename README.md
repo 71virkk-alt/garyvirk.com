@@ -20,7 +20,14 @@ remains available without JavaScript.
 The design is one stylesheet, `_site-src/styles/site.css`, with one typeface
 (Instrument Sans), six text sizes, and two weights. Every page shares the same
 header and footer. Each project has a cover drawing in `_site-src/data/covers.ts`,
-all in one dark style: coral marks the fault and green marks the recorded fix.
+all in one dark style: coral marks the fault, green marks the recorded fix, and
+slate marks a playbook. A lab drawing has one layer for each recorded state.
+
+Each lab page opens with a workbench (`_site-src/components/Workbench.astro`).
+One set of radio buttons moves the drawing, the checkpoints, and the output
+together, with or without JavaScript. The output lines are kept in
+`_site-src/data/bench.ts`, and the checks fail if a line is not in the published
+file it links to.
 
 `gary-virk-resume.pdf` is printed from the resume page. After changing the
 resume, run `pnpm build && pnpm resume:pdf && pnpm build`. The checks fail if
@@ -28,8 +35,8 @@ the PDF no longer matches the page.
 
 Page wording is kept in `_site-src/data/case-copy.ts`. The evidence behind it,
 including claims, artifacts, checksums, and limits, is kept in
-`_site-src/data/projects.ts`. Labs and documentation-based guides are labelled
-separately.
+`_site-src/data/projects.ts`. The Work page lists executed labs and
+documentation-based playbooks in separate sections.
 
 Project repositories remain private. The website contains only selected,
 sanitized evidence excerpts that are appropriate for public review.

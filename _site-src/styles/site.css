@@ -11,9 +11,14 @@
   --edge: rgb(255 255 255 / 0.10);
   --panel: #0c0c0e;
   --raised: #161618;
-  /* The only two colours on the site: what broke, and the recorded fix. */
+  /* Coral is what broke, green is the recorded fix. Slate marks a playbook. */
   --bad: #ff5c38;
   --good: #34d399;
+  --slate: #94a3b8;
+  /* Light catching the top edge of a dark panel. */
+  --lit: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  /* A press that settles like a key. Browsers without linear() get a curve. */
+  --spring: cubic-bezier(0.3, 1.3, 0.5, 1);
   --size-1: clamp(36px, 4.4vw, 60px);
   --size-2: clamp(28px, 3.2vw, 44px);
   --size-3: clamp(23px, 2.2vw, 28px);
@@ -25,6 +30,10 @@
   --section: clamp(80px, 8.6vw, 124px);
   --radius: 12px;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --spring: linear(0, 0.062, 0.203, 0.375, 0.543, 0.692, 0.812, 0.902, 0.965, 1.005, 1.027, 1.037, 1.038, 1.035, 1.029, 1.022, 1.016, 1.01, 1.006, 1.003, 1.001, 1); }
 }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
@@ -40,15 +49,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
-h1, h2, h3, p, ul, ol, dl, dd, figure, pre { margin: 0; padding: 0; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, pre { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
-h1, h2, h3 { font-weight: 500; text-wrap: balance; }
+h1, h2, h3, h4 { font-weight: 500; text-wrap: balance; }
 h1 { font-size: var(--size-1); line-height: 1.08; letter-spacing: -0.025em; }
 h2 { font-size: var(--size-3); line-height: 1.15; letter-spacing: -0.02em; }
 strong { color: var(--ink); font-weight: 500; }
 h3 { font-size: var(--size-4); line-height: 1.3; letter-spacing: -0.01em; }
+h4 { font-size: var(--size-5); line-height: 1.4; }
 p { text-wrap: pretty; }
 /* Balancing would split "End-User" over two lines on a phone. */
 .role { text-wrap: wrap; }
@@ -83,9 +93,9 @@ dd, table, pre, code, .small, .dim, .mono, .steps, .path, .states, .cover { font
 .foot ul { display: flex; flex-wrap: wrap; gap: 0 28px; }
 .foot a { display: block; }
 
-.pill { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border: 0; border-radius: 40px; background: var(--fill); color: var(--ink); font-family: inherit; font-size: var(--size-6); font-weight: 500; line-height: 1; letter-spacing: 0; white-space: nowrap; cursor: pointer; transition: background 0.2s, transform 0.2s; }
+.pill { display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border: 0; border-radius: 40px; background: var(--fill); color: var(--ink); font-family: inherit; font-size: var(--size-6); font-weight: 500; line-height: 1; letter-spacing: 0; white-space: nowrap; cursor: pointer; transition: background 0.2s, transform 0.45s var(--spring); }
 .pill:not(.solid), .states input:not(:checked) + label { background: transparent; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28); }
-.pill:active, .states label:active { transform: scale(0.97); }
+.pill:active, .states label:active { transform: scale(0.96); transition-duration: 0.2s, 0.08s; }
 @media (hover: hover) { .pill:hover { background: rgb(255 255 255 / 0.22); } }
 .pill.solid { background: #fff; color: #000; }
 @media (hover: hover) { .pill.solid:hover { background: #dcdcdc; } }
@@ -106,12 +116,15 @@ dd, table, pre, code, .small, .dim, .mono, .steps, .path, .states, .cover { font
 .top .menu nav a { display: block; padding-block: 14px; font-size: var(--size-3); line-height: 1.2; letter-spacing: -0.02em; }
 
 /* Project drawings: dark schematics with thin lines */
-.cover { container-type: inline-size; display: block; overflow: hidden; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); }
-.cover svg { width: 100%; height: auto; aspect-ratio: 16 / 9; font-weight: 500; letter-spacing: 0; }
+.cover { container-type: inline-size; position: relative; display: block; overflow: hidden; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); box-shadow: var(--lit); }
+/* A dot grid that is only just there, and gone before it reaches the edges. */
+.cover::before { content: ""; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='1' fill='rgba(255,255,255,.035)'/%3E%3C/svg%3E") center / 20px 20px; -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent); mask-image: radial-gradient(closest-side, #000 30%, transparent); }
+.cover svg { position: relative; width: 100%; height: auto; aspect-ratio: 16 / 9; font-weight: 500; letter-spacing: 0; }
 .cover.wide svg { aspect-ratio: 16 / 7; }
 .cover .n { fill: var(--raised); stroke: rgb(255 255 255 / 0.2); }
 .cover .n, .cover .o { stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .cover .o { fill: none; }
+.cover .lit { fill: none; stroke: rgb(255 255 255 / 0.12); }
 .cover .ghost { fill: none; stroke-dasharray: 3 4; }
 .cover .w { fill: none; stroke: rgb(255 255 255 / 0.45); stroke-width: 1.5px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .cover .w.quiet { stroke: rgb(255 255 255 / 0.18); }
@@ -125,6 +138,18 @@ dd, table, pre, code, .small, .dim, .mono, .steps, .path, .states, .cover { font
 .cover text.quiet { fill: var(--dim); }
 .cover text.bad { fill: var(--bad); }
 .cover text.good { fill: var(--good); }
+.cover.playbook .n { stroke: rgb(148 163 184 / 0.6); }
+.cover.playbook .w { stroke: var(--slate); }
+.cover.playbook .d { fill: var(--slate); }
+/* One pulse runs the wire once. A coral one stops at the fault and stays
+   there. The others run on behind the last box. */
+.pulse { --end: calc(var(--l) * -1px); fill: none; stroke: #fff; stroke-width: 4px; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 26px calc(var(--l) * 1px + 60px); stroke-dashoffset: 30px; opacity: 0; }
+.pulse.bad { --end: calc(26px - var(--l) * 1px); stroke: var(--bad); }
+.pulse.good { stroke: var(--good); }
+@keyframes pulse {
+  from { stroke-dashoffset: 30px; opacity: 1; }
+  to { stroke-dashoffset: var(--end); opacity: 1; }
+}
 .badge circle { fill: var(--bad); }
 .badge.good circle { fill: var(--good); }
 .badge.quiet circle { fill: #8a8a8e; }
@@ -140,7 +165,16 @@ dd, table, pre, code, .small, .dim, .mono, .steps, .path, .states, .cover { font
   .cover .d { display: block; }
 }
 @container (max-width: 200px) {
-  .cover .t { display: none; }
+  .cover .t, .cover .lit, .cover .pulse { display: none; }
+  .cover::before { display: none; }
+  /* Shapes this small need brighter lines to stay sharp. */
+  .cover .n { fill: #26262a; stroke: rgb(255 255 255 / 0.62); }
+  .cover .n, .cover .o { stroke-width: 1.25px; }
+  .cover .ghost { fill: none; }
+  .cover .w { stroke: rgb(255 255 255 / 0.9); stroke-width: 1.75px; }
+  .cover .w.quiet { stroke: rgb(255 255 255 / 0.4); }
+  .cover.playbook .n { stroke: var(--slate); }
+  .cover .o:not(.bad, .good) { stroke: rgb(255 255 255 / 0.62); }
   .badge { transform: scale(2); transform-box: fill-box; transform-origin: center; }
 }
 
@@ -153,8 +187,9 @@ html:not(.ready) * { transition: none !important; }
 .cover .fault, .cover .fixed, .swap > * { --step: calc(var(--order, 0) * 40ms); transition: opacity 0.18s linear, visibility 0.18s linear; }
 .cover .fault, .swap > :first-child { opacity: calc(1 - var(--now, 0)); transition-delay: calc(var(--step) + (1 - var(--now, 0)) * 0.2s); }
 .cover .fixed, .swap > :last-child { opacity: var(--now, 0); transition-delay: calc(var(--step) + var(--now, 0) * 0.2s); }
-/* The dash grows from nothing to the full line, which draws it. */
-.cover .draw { --long: 100cqw; stroke-dasharray: calc(var(--now, 0) * var(--long)) calc((1 - var(--now, 0)) * var(--long)); transition: stroke-dasharray 0.6s cubic-bezier(0.3, 0, 0.1, 1) calc(var(--order, 0) * 40ms + 0.2s); }
+/* The pulse starts once the state it belongs to has arrived. */
+.to-fault:checked ~ * .fault .pulse, .to-fixed:checked ~ * .fixed .pulse, .card:focus-visible .fixed .pulse, .lost .pulse { animation: pulse var(--run, 1s) cubic-bezier(0.45, 0, 0.25, 1) calc(var(--order, 0) * 40ms + 0.35s) both; }
+@media (hover: hover) { .card:hover .fixed .pulse, .featured:hover .fixed .pulse { animation: pulse var(--run, 1s) cubic-bezier(0.45, 0, 0.25, 1) 0.35s both; } }
 @media (hover: hover) { .card:hover, .index a:hover, .featured:hover { --now: 1; --order: 0 !important; } }
 .card:focus-visible, .index a:focus-visible { --now: 1; --order: 0 !important; }
 /* Two lines share one place, so nothing moves when the state changes. */
@@ -174,8 +209,6 @@ html:not(.ready) * { transition: none !important; }
 .flip > :not(legend, input, label) { order: 2; width: 100%; }
 .flip .grid { margin-top: 16px; }
 .flip .grid + .grid { margin-top: 56px; }
-.flip > .cover { margin-top: 8px; }
-.caption { margin-top: 8px; max-width: 42em; }
 .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 1px solid var(--edge); }
 /* The header line appears once the page scrolls, where the browser can do that. */
 @supports (animation-timeline: scroll()) {
@@ -230,6 +263,17 @@ html:not(.ready) * { transition: none !important; }
 .rows > li { border-top: 1px solid var(--line); padding: 20px 0; }
 .rows > li:last-child { border-bottom: 1px solid var(--line); }
 .job .rows { margin-top: 32px; }
+.employer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px var(--gap); }
+.employer h3 { font-size: var(--size-3); line-height: 1.2; letter-spacing: -0.02em; }
+.employer p.dim { margin-top: 4px; }
+.employer .role { padding-top: 5px; font-weight: 500; }
+/* The three parts of the job as one panel, divided by hairlines. */
+.pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 32px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); box-shadow: var(--lit); }
+.pillars > li { padding: 24px; }
+.pillars > li + li { border-left: 1px solid var(--edge); }
+.pillars ul { margin-top: 16px; }
+.pillars ul li { padding-block: 10px; border-top: 1px solid var(--edge); font-size: var(--size-6); line-height: 1.5; letter-spacing: 0; }
+.pillars ul li:last-child { padding-bottom: 0; }
 .entry + .entry { margin-top: 56px; }
 /* Each issuer's mark appears once, beside what it issued. */
 .certs > li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 24px; align-items: start; }
@@ -287,11 +331,11 @@ html:not(.ready) * { transition: none !important; }
 .case h1 { max-width: none; }
 .case .lede { margin-top: 16px; }
 .case .meta { margin-top: 12px; }
-.case .flip { margin: 0; }
-.case .facts { grid-template-columns: minmax(0, 1fr); gap: 0; align-content: start; }
-.case .facts > div { padding: 14px 0; }
-.case .facts > div:last-child { border-bottom: 1px solid var(--line); }
-.case .flip + .facts { margin-top: 60px; }
+.case.lab { grid-template-columns: minmax(0, 1fr); }
+.lab .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.case:not(.lab) .facts { grid-template-columns: minmax(0, 1fr); gap: 0; align-content: start; }
+.case:not(.lab) .facts > div { padding: 14px 0; }
+.case:not(.lab) .facts > div:last-child { border-bottom: 1px solid var(--line); }
 .case .lede, .page .lede { font-size: var(--size-4); line-height: 1.5; max-width: 42em; }
 
 /* Case body */
@@ -312,6 +356,10 @@ html:not(.ready) * { transition: none !important; }
 .steps li > span { padding-top: 5px; }
 .steps li::before { content: counter(step); display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--edge); border-radius: 10px; background: var(--panel); font-size: var(--size-6); font-weight: 500; }
 .steps li:not(:last-child)::after { content: ""; position: absolute; left: 17.5px; top: 36px; bottom: 0; border-left: 1px solid rgb(255 255 255 / 0.3); }
+.outcome { margin-bottom: 24px; }
+.outcome li { position: relative; padding-left: 24px; color: var(--soft); }
+.outcome li + li { margin-top: 12px; }
+.outcome li::before { content: ""; position: absolute; left: 0; top: 0.72em; width: 10px; border-top: 1.5px solid var(--good); }
 .points li + li { margin-top: 24px; }
 .points p + p { margin-top: 4px; }
 
@@ -319,7 +367,7 @@ html:not(.ready) * { transition: none !important; }
 .record p { margin-top: 8px; }
 .record .from { display: flex; flex-wrap: wrap; gap: 0 16px; margin-top: 12px; }
 .record pre, .record .shot, .record dl { margin-top: 16px; border-radius: var(--radius); }
-pre { overflow-x: auto; padding: 20px; border: 1px solid var(--edge); background: var(--panel); font: 400 var(--size-6) / 1.6 var(--mono); letter-spacing: 0; tab-size: 2; }
+pre { overflow-x: auto; padding: 20px; border: 1px solid var(--edge); background: var(--panel); box-shadow: var(--lit); font: 400 var(--size-6) / 1.6 var(--mono); letter-spacing: 0; tab-size: 2; }
 pre code { font: inherit; }
 /* Long lines wrap so no output is cut off. The deciding line stays white. */
 .out { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -327,15 +375,17 @@ pre code { font: inherit; }
 .out span, .out mark { display: block; padding-left: var(--hang); text-indent: calc(-1 * var(--hang)); }
 .out mark { margin-inline: -20px; padding: 2px 20px 2px calc(20px + var(--hang)); background: var(--fill); box-shadow: inset 2px 0 var(--bad); color: var(--ink); }
 .repaired mark { box-shadow: inset 2px 0 var(--good); }
-/* Simulator screenshots are light, so they sit in a dark frame. The image
-   itself is never changed. */
-.shot { overflow: hidden; border: 1px solid var(--edge); background: var(--raised); }
-.shot a:has(img) { display: block; padding: 12px 12px 0; }
-.shot img { width: 100%; height: auto; border-radius: 6px; }
+/* Simulator screenshots are bright, so they sit in a dark window and rest a
+   little dimmer. The files themselves are never changed. */
+.shot { overflow: hidden; border: 1px solid var(--edge); background: var(--panel); box-shadow: var(--lit); }
+.shot figcaption { display: flex; justify-content: space-between; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--edge); background: var(--raised); box-shadow: var(--lit); }
+.shot a:has(img) { display: block; }
+.shot img { width: 100%; height: auto; filter: brightness(0.9); transition: filter 0.25s; }
+.shot a:focus-visible img { filter: brightness(1); }
+@media (hover: hover) { .shot a:hover img { filter: brightness(1); } }
 .shot:not(.cropped) { max-width: 520px; }
 .shot.cropped img { aspect-ratio: 700 / 262; object-fit: cover; object-position: 0 0; }
-.shot .from { justify-content: space-between; margin: 0; padding: 10px 16px; }
-.inventory { margin-top: 16px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); }
+.inventory { margin-top: 16px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); box-shadow: var(--lit); }
 .inventory li { display: grid; grid-template-columns: 24px minmax(0, 1.1fr) minmax(0, 1.5fr) 96px; gap: 4px 12px; align-items: center; padding: 14px 20px; }
 .inventory li + li { border-top: 1px solid var(--edge); }
 .record .inventory p { margin: 0; overflow-wrap: anywhere; }
@@ -345,7 +395,7 @@ pre code { font: inherit; }
 .inventory .to { color: var(--dim); font-family: "Instrument Sans Variable", sans-serif; }
 .icon { width: 24px; height: 24px; }
 .topology { margin-top: 24px; text-align: center; }
-.topology .node { width: min(100%, 320px); margin-inline: auto; padding: 14px 16px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); }
+.topology .node { width: min(100%, 320px); margin-inline: auto; padding: 14px 16px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); box-shadow: var(--lit); }
 .topology .rules { border-color: rgb(255 255 255 / 0.45); }
 .topology p, .record .topology p { margin-top: 0; }
 .topology .trunk { position: relative; padding: 16px 0 16px 50%; text-align: left; text-indent: 12px; }
@@ -374,40 +424,75 @@ details[open] .closed, details:not([open]) .opened { display: none; }
 .table thead th { border: 0; color: var(--dim); font-size: var(--size-6); }
 .table tbody tr:last-child > * { border-bottom: 1px solid var(--line); }
 
-/* State picker. Works without JavaScript. */
+/* Groups of radio buttons that look like buttons. They need no JavaScript. */
 .states { border: 0; padding: 0; margin: 24px 0 0; }
 .states legend { padding: 0; margin-bottom: 16px; }
 .states input { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
-.states label { color: var(--ink); display: inline-flex; align-items: center; height: 44px; padding: 0 18px; margin: 0 4px 8px 0; border-radius: 40px; background: var(--fill); font-size: var(--size-6); font-weight: 500; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.2s; }
+.states label { color: var(--ink); display: inline-flex; align-items: center; height: 44px; padding: 0 18px; margin: 0 4px 8px 0; border-radius: 40px; background: var(--fill); font-size: var(--size-6); font-weight: 500; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.45s var(--spring); }
 @media (hover: hover) { .states label:hover { background: rgb(255 255 255 / 0.22); } }
 .states input:checked + label { background: #fff; color: #000; }
 /* The dot is the key to the two colours in the drawing. */
-.to-fault + label::before, .to-fixed + label::before { content: ""; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--bad); }
-.to-fixed + label::before { background: var(--good); }
+.to-fault + label::before, .to-fixed + label::before, .bench label::before { content: ""; flex: none; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--bad); }
+.to-fixed + label::before, .bench label.fixed::before { background: var(--good); }
+.bench label.before::before { background: #8a8a8e; }
 .states input:focus-visible + label { outline: 2px solid #fff; outline-offset: 3px; }
-.panel { display: none; margin-top: 16px; padding: 24px; border: 1px solid var(--edge); border-radius: 20px; background: var(--panel); }
-.states input:nth-of-type(1):checked ~ .panel:nth-of-type(1),
-.states input:nth-of-type(2):checked ~ .panel:nth-of-type(2),
-.states input:nth-of-type(3):checked ~ .panel:nth-of-type(3),
-.states input:nth-of-type(4):checked ~ .panel:nth-of-type(4) { display: block; }
-.path { margin-top: 24px; }
-.path li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 16px; align-items: start; padding-bottom: 24px; }
+
+/* The workbench on a lab page: choices, drawing, checkpoints, and output in
+   one frame. Every state sits in the same place, so nothing moves. */
+.bench { margin: 0; padding: 10px 0 0; border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); box-shadow: var(--lit); overflow: hidden; }
+.bench label { margin: 0 0 10px 8px; padding: 0 16px; }
+.bench label:first-of-type { margin-left: 10px; }
+.stage { display: grid; grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr); border-top: 1px solid var(--edge); }
+.stage .cover { align-self: center; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.rail, .readout { display: grid; }
+.rail > *, .readout > * { grid-area: 1 / 1; }
+.rail { border-left: 1px solid var(--edge); }
+.rail > * { display: flex; flex-direction: column; gap: 20px; padding: 20px 24px; }
+/* The checkpoints spread over the height of the drawing. */
+.rail .path { flex: 1; display: flex; flex-direction: column; }
+.rail .path li:not(:last-child) { flex: 1; }
+.path li { position: relative; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding-bottom: 12px; }
 .path li:last-child { padding-bottom: 0; }
-.path li:not(:last-child)::after { content: ""; position: absolute; left: 11px; top: 28px; bottom: 4px; border-left: 1px solid var(--line); }
-.path li > :last-child { line-height: 1.55rem; }
-.path .is-normal { color: var(--dim); }
+.path li:not(:last-child)::after { content: ""; position: absolute; left: 11.5px; top: 27px; bottom: 3px; border-left: 1px solid var(--line); }
+.path .icon { margin-top: -1px; }
+.path li > span > span { display: block; }
+.path .is-normal, .path .is-unknown { color: var(--dim); }
 .path .is-failed, .path .is-changed { color: var(--bad); }
-.path .is-failed { font-weight: 500; }
-.repaired .is-changed { color: var(--good); }
+.fixed .path .is-changed, .fixed .path .icon.is-normal { color: var(--good); }
+.readout { grid-column: 1 / -1; border-top: 1px solid var(--edge); background: #080809; }
+.readout > * { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 24px; align-items: center; padding: 12px 10px 12px 24px; box-shadow: inset 2px 0 #8a8a8e; }
+.readout > .fault { box-shadow: inset 2px 0 var(--bad); }
+.readout > .fixed { box-shadow: inset 2px 0 var(--good); }
+.readout pre { padding: 0; border: 0; background: none; box-shadow: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.readout code span { display: block; padding-left: 2ch; text-indent: -2ch; }
+.readout code:has(> :nth-child(3)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+.readout .part::before, .readout .part::after { content: "\2026"; color: var(--dim); }
+/* Copy blurs into Copied instead of jumping. The button needs the script. */
+.grab { display: inline-grid; }
+html:not(.ready) .grab { visibility: hidden; }
+.grab span { grid-area: 1 / 1; transition: opacity 0.2s, filter 0.2s, transform 0.45s var(--spring); }
+.grab span:last-child, .grab.done span:first-child { opacity: 0; filter: blur(4px); transform: scale(0.94); }
+.grab.done span:last-child { opacity: 1; filter: blur(0); transform: none; }
+/* One state at a time. The old one leaves before the new one arrives. */
+[data-s] { opacity: 0; visibility: hidden; transition: opacity 0.16s linear, visibility 0.16s linear; }
+.bench input:nth-of-type(1):checked ~ .stage [data-s="1"],
+.bench input:nth-of-type(2):checked ~ .stage [data-s="2"],
+.bench input:nth-of-type(3):checked ~ .stage [data-s="3"],
+.bench input:nth-of-type(4):checked ~ .stage [data-s="4"],
+.bench input:nth-of-type(5):checked ~ .stage [data-s="5"] { --play: pulse; opacity: 1; visibility: visible; transition-delay: 0.16s; }
+[data-s] .pulse { animation: var(--play, none) var(--run, 1s) cubic-bezier(0.45, 0, 0.25, 1) 0.3s both; }
 
 .more { padding-top: var(--section); }
 
 /* Work index. The filter is plain radio buttons, so it needs no JavaScript. */
-.filter { margin-top: 8px; }
+.filter { margin-top: 24px; }
 .index { margin-top: 24px; }
+.group { padding-top: 72px; }
+.group h2 + p { margin-top: 8px; }
+.prose code { font: 400 var(--size-6) / 1.5 var(--mono); }
 .index li { border-top: 1px solid var(--line); }
 .index li:last-child { border-bottom: 1px solid var(--line); }
-.index a { display: grid; grid-template-columns: 144px minmax(0, 2fr) minmax(0, 1fr) 104px; gap: 24px; align-items: center; padding: 16px 0; }
+.index a { display: grid; grid-template-columns: 144px minmax(0, 2fr) minmax(0, 1fr) 128px; gap: 24px; align-items: center; padding: 16px 0; }
 .index h3 { text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color 0.2s; }
 @media (hover: hover) { .index a:hover h3 { text-decoration-color: currentColor; } }
 .index .summary { margin-top: 4px; max-width: 62ch; }
@@ -428,10 +513,9 @@ details[open] .closed, details:not([open]) .opened { display: none; }
   .toc { position: static; justify-self: stretch; display: flex; flex-wrap: wrap; gap: 0 24px; margin-bottom: 32px; padding-block: 8px; border: 0; border-block: 1px solid var(--line); }
   .toc a, .toc a[aria-current] { margin: 0; padding: 12px 0; border: 0; color: var(--ink); }
   .case { grid-template-columns: minmax(0, 1fr); }
-  .case .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px var(--gap); }
-  .case .facts > div { padding: 14px 0 0; }
-  .case .facts > div:last-child { border-bottom: 0; }
-  .case .flip + .facts { margin-top: 12px; }
+  .case:not(.lab) .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px var(--gap); }
+  .case:not(.lab) .facts > div { padding: 14px 0 0; }
+  .case:not(.lab) .facts > div:last-child { border-bottom: 0; }
 }
 @media (max-width: 860px) {
   .lead-grid, .split, .contact { grid-template-columns: minmax(0, 1fr); }
@@ -439,7 +523,12 @@ details[open] .closed, details:not([open]) .opened { display: none; }
   .index a { grid-template-columns: 112px minmax(0, 1fr) 96px; }
   .index .tools { grid-area: 2 / 2 / auto / 4; margin-top: -16px; }
   .index .cover { grid-row: 1 / span 2; align-self: start; }
-  .facts, .case .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts, .lab .facts, .case:not(.lab) .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Drawing, then its output, then the checkpoints. */
+  .stage { grid-template-columns: minmax(0, 1fr); }
+  .rail { order: 1; border: 0; border-top: 1px solid var(--edge); }
+  .pillars { grid-template-columns: minmax(0, 1fr); }
+  .pillars > li + li { border: 0; border-top: 1px solid var(--edge); }
   .lead-grid .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
   .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flip .three, .more .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -458,10 +547,24 @@ details[open] .closed, details:not([open]) .opened { display: none; }
 @media (max-width: 560px) {
   .top .wrap { gap: 8px; }
   /* Every recorded state stays on one row, or two rows of two. */
-  .picker { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 6px; }
-  .picker legend { float: left; grid-column: 1 / -1; margin-bottom: 10px; }
-  .picker .panel { grid-column: 1 / -1; margin-top: 10px; }
-  .states.picker label { justify-content: center; margin: 0; padding: 0 6px; line-height: 1.15; text-align: center; }
+  .bench { display: grid; grid-template-columns: repeat(var(--columns), auto); gap: 8px; padding: 8px 0 0; }
+  /* The stage must not decide how wide the buttons above it are. */
+  .bench .stage { grid-column: 1 / -1; width: 0; min-width: 100%; }
+  .bench label, .bench label:first-of-type { justify-content: center; margin: 0; padding: 0 6px; line-height: 1.15; }
+  .bench[style*=":5"] { gap: 8px 4px; }
+  .bench[style*=":5"] label { padding: 0 4px; }
+  .bench[style*=":5"] label::before { width: 6px; height: 6px; margin-right: 4px; }
+  .bench label:nth-of-type(1) { margin-left: 8px; }
+  .bench label:last-of-type { margin-right: 8px; }
+  .bench[style*=":2"] label:nth-of-type(odd) { margin-left: 8px; }
+  .bench[style*=":2"] label:nth-of-type(even) { margin-right: 8px; }
+  .bench label::before { margin-right: 6px; }
+  .rail > * { padding: 16px; }
+  .readout > * { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 12px 12px 16px; }
+  .readout pre { grid-column: 1 / -1; }
+  .readout code:has(> :nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
+  .employer { grid-template-columns: minmax(0, 1fr); }
+  .pillars > li { padding: 20px 16px; }
   .top .name { margin-right: auto; }
   .top .bar { display: none; }
   .menu { display: block; margin-right: -12px; }
@@ -499,7 +602,6 @@ details[open] .closed, details:not([open]) .opened { display: none; }
   .inventory li { grid-template-columns: 24px minmax(0, 1fr) auto; padding: 14px 16px; }
   .inventory .mono { grid-area: 2 / 2 / auto / 4; }
   .facts { gap: 24px 16px; }
-  .panel { padding: 20px 16px; }
   .topology { text-align: left; }
   .topology .node { width: 100%; }
   .topology .trunk { padding-left: 24px; }
@@ -510,7 +612,6 @@ details[open] .closed, details:not([open]) .opened { display: none; }
   .topology li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); padding: 12px 16px; }
   .topology li::before { left: -24px; top: 50%; width: 24px; height: 0; border-left: 0; border-top: 1px solid rgb(255 255 255 / 0.45); }
   .form .pair { grid-template-columns: minmax(0, 1fr); }
-  .path li { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; }
 }
 /* A phone held sideways: little height, so the opening is smaller and the
    header scrolls away. */
@@ -525,13 +626,16 @@ details[open] .closed, details:not([open]) .opened { display: none; }
 /* Larger targets for fingers. */
 @media (pointer: coarse), (max-width: 560px) {
   .skills li + li { margin-top: 0; }
-  .skills a, .record .from a, .shown a, .points a, .head > a, .form .dim > .link { display: inline-flex; align-items: center; min-height: 44px; }
+  .skills a, .record .from a, .shot figcaption a, .readout a, .points a, .resume .rows a, .head > a, .form .dim > .link { display: inline-flex; align-items: center; min-height: 44px; }
   .record .from { align-items: center; margin-top: 10px; }
-  .record .shot .from { padding-block: 2px; }
-  .shown a { margin-right: 4px; }
+  .shot figcaption { align-items: center; padding-block: 2px; }
+  .resume .rows > li { padding-block: 4px 14px; }
+  .resume .rows a + p { margin-top: 0 !important; }
 }
-@supports not (width: 1cqw) { .cover .draw { --long: 940px; } }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+  .pulse { display: none; }
+}
 
 /* Opening a lab carries its drawing to the next page. Browsers without this
    feature change pages in the normal way. */

@@ -4,12 +4,10 @@ import Evidence from "../../components/Evidence.astro";
 import Facts from "../../components/Facts.astro";
 import Output from "../../components/Output.astro";
 import ProjectCard from "../../components/ProjectCard.astro";
-import StatePicker from "../../components/StatePicker.astro";
-import StateSwitch from "../../components/StateSwitch.astro";
 import Title from "../../components/Title.astro";
+import Workbench from "../../components/Workbench.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCopy } from "../../data/case-copy";
-import { covers } from "../../data/covers";
 import { publicProjects, type PortfolioProject } from "../../data/projects";
 
 export function getStaticPaths() {
@@ -20,7 +18,6 @@ type Props = { project: PortfolioProject };
 const { project } = Astro.props as Props;
 const copy = getCopy(project.slug);
 const guide = project.kind === "technical-note";
-const cover = covers[project.slug];
 const byId = new Map(project.evidence.map((item) => [item.id, item]));
 const lead = copy.lead.flatMap((id) => byId.get(id) ?? []);
 const rest = project.evidence.filter((item) => !copy.lead.includes(item.id));
@@ -30,11 +27,10 @@ const headings = project.matrixHeadings ?? { check: "Traffic", failure: "With th
 
 const sections = [
   { id: "problem", title: guide ? "When to use it" : "The problem" },
-  ...(project.visualization ? [{ id: "states", title: "Where it stopped" }] : []),
   ...(notes.length ? [{ id: "cases", title: "The four cases" }] : []),
-  { id: "checks", title: guide ? "What to check" : "How it was checked" },
+  { id: "checks", title: guide ? "What to check" : "How I isolated it" },
   ...(notes.length ? [] : [{ id: "evidence", title: guide ? "Worksheets" : "Evidence" }]),
-  { id: "result", title: guide ? "Limits" : "Result and limits" },
+  { id: "result", title: guide ? "Scope" : "Outcome & scope" },
   ...(project.sources?.length ? [{ id: "sources", title: "Sources" }] : [])
 ];
 const titleOf = (id: string) => sections.find((section) => section.id === id)?.title;
@@ -55,22 +51,16 @@ const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).fi
 >
   <main id="main">
     <article>
-      <div class="wrap open case">
+      <div class:list={["wrap open case", { lab: !guide }]}>
         <header>
           <h1><Title text={copy.title} /></h1>
           <p class="lede">{copy.lede}</p>
-          <p class="meta small dim">{guide ? "Support guide" : "Lab"}, {copy.area.toLowerCase()}. {copy.tools}.</p>
+          <p class="meta small dim">{guide ? "Deskside playbook" : "Executed lab"}, {copy.area.toLowerCase()}. {copy.tools}.</p>
         </header>
-        {cover?.after ? (
-          <fieldset class="states flip">
-            <StateSwitch name="drawing" legend="Coral marks the fault, green the fix." />
-            <Cover slug={project.slug} wide />
-            <p class="caption swap"><span>{cover.before} </span><span>{cover.after}</span></p>
-          </fieldset>
-        ) : (
-          <Cover slug={project.slug} decorative={false} wide />
-        )}
-        <Facts items={copy.facts} label={guide ? "Guide summary" : "Lab summary"} />
+        {project.visualization
+          ? <Workbench slug={project.slug} view={project.visualization} />
+          : <Cover slug={project.slug} decorative={false} wide />}
+        <Facts items={copy.facts} label={guide ? "Playbook summary" : "Lab summary"} />
       </div>
 
       <div class="wrap body">
@@ -81,15 +71,7 @@ const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).fi
           <section id="problem">
             <h2>{titleOf("problem")}</h2>
             <p>{copy.problem}</p>
-            {guide && <p>This guide comes from vendor documentation. It is not a lab result or a repair record.</p>}
           </section>
-
-          {project.visualization && (
-            <section id="states">
-              <h2>{titleOf("states")}</h2>
-              <StatePicker slug={project.slug} view={project.visualization} />
-            </section>
-          )}
 
           {notes.length > 0 && (
             <section id="cases">
@@ -104,7 +86,7 @@ const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).fi
                         <div><dt>What the user saw</dt><dd>{note.symptom}</dd></div>
                         <div><dt>In the capture</dt><dd>{note.evidence}</dd></div>
                         <div><dt>After the change</dt><dd>{note.result}</dd></div>
-                        <div><dt>Not shown</dt><dd>{note.limitation}</dd></div>
+                        <div><dt>Out of scope</dt><dd>{note.limitation}</dd></div>
                       </dl>
                       {item?.excerpt && <Output id={item.id} text={item.excerpt} />}
                       {item?.download && <p class="from small dim"><span>Prepared from the lab records</span><a class="link" href={item.download}>Open the full record</a></p>}
@@ -146,20 +128,11 @@ const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).fi
           <section id="result">
             <h2>{titleOf("result")}</h2>
             {!guide && (
-              <ul class="points" style="margin-bottom:24px">
-                {project.claims.map((claim) => (
-                  <li>
-                    <p>{claim.publicWording}</p>
-                    <p class="shown small dim">
-                      Shown in: {claim.evidenceRefs.map((ref, index) => (
-                        <>{index > 0 && ", "}<a class="link" href={`#evidence-${ref}`}>{byId.get(ref)?.title}</a></>
-                      ))}
-                    </p>
-                  </li>
-                ))}
+              <ul class="outcome">
+                {project.claims.map((claim) => <li>{claim.publicWording}</li>)}
               </ul>
             )}
-            <p class="dim">{project.limitation}</p>
+            <p class="dim">{!guide && "Scope: "}{project.limitation}</p>
           </section>
 
           {project.sources && project.sources.length > 0 && (
@@ -180,7 +153,7 @@ const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).fi
     </article>
 
     <section class="wrap more" aria-labelledby="more-title">
-      <div class="head"><h2 id="more-title">{guide ? "More guides" : "More labs"}</h2><a class="link" href="/work.html">All work</a></div>
+      <div class="head"><h2 id="more-title">{guide ? "More playbooks" : "More labs"}</h2><a class="link" href="/work.html">All work</a></div>
       <div class:list={["grid", next.length === 2 ? "two" : "three"]}>{next.map((item) => <ProjectCard slug={item.slug} summary={false} />)}</div>
     </section>
   </main>

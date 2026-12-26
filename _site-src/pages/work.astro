@@ -1,23 +1,20 @@
 ---
-import Cover from "../components/Cover.astro";
-import Title from "../components/Title.astro";
+import WorkRow from "../components/WorkRow.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { flagshipProjects, supportingProjects, technicalNotes } from "../data/projects";
 import { featuredLab, getCopy } from "../data/case-copy";
 
 const flagships = [...flagshipProjects].sort((a, b) => Number(b.slug === featuredLab) - Number(a.slug === featuredLab));
-const rows = [...flagships, ...supportingProjects, ...technicalNotes].map((project) => ({
-  slug: project.slug,
-  kind: project.kind === "technical-note" ? "Support guide" : "Lab",
-  ...getCopy(project.slug)
-}));
+const toRow = ({ slug }: { slug: string }) => ({ slug, ...getCopy(slug) });
+const labs = [...flagships, ...supportingProjects].map(toRow);
+const playbooks = technicalNotes.map(toRow);
 const toId = (area: string) => area.toLowerCase().replace(/\s+/g, "-");
 const areas = ["Networking", "Endpoint support", "Systems"];
 ---
 
 <BaseLayout
   title="Work | Gary Virk"
-  description="Ten troubleshooting labs and three support guides covering Windows endpoints, DNS, DHCP, access lists, file shares, HTTPS, SSH, and software deployment."
+  description="Ten executed troubleshooting labs and three deskside triage playbooks covering Windows endpoints, DNS, DHCP, access lists, file shares, HTTPS, SSH, and software deployment."
   canonicalPath="/work.html"
   current="work"
 >
@@ -25,53 +22,42 @@ const areas = ["Networking", "Endpoint support", "Systems"];
     <div class="wrap open">
       <h1>Work</h1>
       <p class="lede">
-        Ten labs and three support guides. In each lab, something that works is broken on purpose,
-        then diagnosed, fixed, and tested again. The records are on each page.
+        Ten diagnostic drills on failures that look alike from the user’s side, separated by the log line
+        or packet that gives each one away. Three playbooks for the calls that start at a desk.
       </p>
     </div>
 
-    <section class="wrap" style="padding-top:64px" aria-labelledby="projects-title">
-      <h2 id="projects-title">All projects</h2>
+    <section class="wrap group" aria-labelledby="labs-title">
+      <h2 id="labs-title">Executed labs</h2>
+      <p class="dim">One fault at a time, a fix, and a retest that also checks what should stay blocked or unchanged.</p>
       <fieldset class="states filter">
-        <legend class="dim">Choose an area to shorten the list.</legend>
+        <legend class="hidden">Show labs from one area</legend>
         <input type="radio" name="area" id="area-all" checked />
-        <label for="area-all">All {rows.length}</label>
+        <label for="area-all">All {labs.length}</label>
         {areas.map((area) => (
           <>
             <input type="radio" name="area" id={`area-${toId(area)}`} />
-            <label for={`area-${toId(area)}`}>{area} {rows.filter((row) => row.area === area).length}</label>
+            <label for={`area-${toId(area)}`}>{area} {labs.filter((row) => row.area === area).length}</label>
           </>
         ))}
-        <ul class="index">
-          {rows.map((row) => (
-            <li data-area={toId(row.area)}>
-              <a href={`/work/${row.slug}.html`}>
-                <Cover slug={row.slug} />
-                <div>
-                  <h3><Title text={row.title} /></h3>
-                  <p class="dim summary">{row.summary}</p>
-                </div>
-                <p class="small tools">{row.tools}</p>
-                <p class="small dim kind">{row.kind}</p>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <ul class="index">{labs.map((row) => <li data-area={toId(row.area)}><WorkRow {...row} /></li>)}</ul>
       </fieldset>
     </section>
 
-    <section class="wrap section split" aria-labelledby="records-title">
-      <h2 id="records-title">What is published</h2>
-      <div class="prose">
-        <p>
-          The labs use made-up users, devices, and addresses. The pages show selected output, and raw
-          packet captures stay offline. Nothing here comes from an employer’s systems or tickets.
-        </p>
-        <p style="margin-top:16px">
-          The support guides are checklists based on Microsoft, Apple, and Dell documentation.
-          They are not lab results.
-        </p>
-      </div>
+    <section class="wrap group" aria-labelledby="playbooks-title">
+      <h2 id="playbooks-title">Deskside triage playbooks</h2>
+      <p class="dim">Operational checklists: what to check first, where to stop, and what to hand over. Built from Microsoft, Apple, and Dell documentation.</p>
+      <ul class="index">{playbooks.map((row) => <li data-playbook><WorkRow {...row} /></li>)}</ul>
+    </section>
+
+    <section class="wrap section split" aria-labelledby="hygiene-title">
+      <h2 id="hygiene-title">Lab hygiene</h2>
+      <p class="prose">
+        Labs use test users, test devices, and addresses from the RFC 5737 documentation ranges
+        (<code>192.0.2.0/24</code>, <code>198.51.100.0/24</code>) or private lab subnets. Pages show selected output, and raw
+        packet captures stay offline. Playbooks link the vendor documents they follow. Nothing here comes from an employer’s
+        systems or tickets.
+      </p>
     </section>
   </main>
 </BaseLayout>

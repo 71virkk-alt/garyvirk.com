@@ -15,7 +15,7 @@ const job = experience[0];
 const school = education[0];
 const facts = [
   { label: "Last role", value: `${job.role}, ${job.period}` },
-  { label: "Worked at", value: "Cummins in Mississauga, for Dell Canada" },
+  { label: "Worked at", value: "Cummins, for Dell Canada" },
   { label: "Certified", value: "CCNA, CompTIA A+, Network+, and CIOS" },
   { label: "Diploma", value: `${school.program}, ${school.school}` }
 ];
@@ -30,9 +30,9 @@ const ruleAfter = keyLines["acl-correction"]?.[0]?.trim();
       <div class="copy">
         <h1>I’m Gary Virk, an IT specialist for Windows endpoints and networks.</h1>
         <p class="intro">
-          On assignment for Dell Canada, I spent <strong>more than two and a half years on site at Cummins</strong> in
-          Mississauga, keeping laptops, desktops, and connections working. In my home lab I break things on purpose,
-          work out why, fix them, and <strong>publish what I recorded</strong>.
+          I spent more than two and a half years on site at Cummins for Dell Canada, keeping staff productive on their
+          Windows computers and leaving clear ServiceNow notes. In my home lab I run isolated drills on failures that look
+          the same to a user, tell them apart by the exact log line or packet, and check that the fix breaks nothing else.
         </p>
         <div class="row">
           <a class="pill solid" href="/work.html">See my work</a>
@@ -41,7 +41,7 @@ const ruleAfter = keyLines["acl-correction"]?.[0]?.trim();
       </div>
       <figure class="portrait">
         <div><img src={portrait.src} width={portrait.width} height={portrait.height} alt="Black-and-white portrait of Gary Virk" fetchpriority="high" /></div>
-        <figcaption class="small dim">{profile.shortLocation}<br />Looking for IT support and networking roles</figcaption>
+        <figcaption class="small dim">{profile.status}</figcaption>
       </figure>
     </div>
 
@@ -52,7 +52,7 @@ const ruleAfter = keyLines["acl-correction"]?.[0]?.trim();
         <h2 id="work-title">Selected labs</h2>
       </div>
       <fieldset class="states flip">
-        <StateSwitch name="labs" legend="One thing is broken on purpose, found, fixed, and tested again. Coral marks the fault, green the fix." />
+        <StateSwitch name="labs" legend="Each drill isolates one fault. Coral marks where it stops, green the retest." />
         <div class="grid lead-grid">
           <div class="featured">
             <ProjectCard slug={featuredLab} large />
@@ -71,11 +71,24 @@ const ruleAfter = keyLines["acl-correction"]?.[0]?.trim();
     <section class="wrap section split" id="experience" aria-labelledby="experience-title">
       <h2 id="experience-title">Experience</h2>
       <div>
-        <div class="entry job">
-          <h3 class="role">{job.role}</h3>
-          <p class="dim">{job.company}<br />{job.assignment}<br />{job.location}, {job.period}</p>
-          <ul class="rows">{job.highlights.map((line) => <li>{line}</li>)}</ul>
+        <div class="employer">
+          <div>
+            <h3>Cummins</h3>
+            <p class="dim">On site for Dell Canada, through {job.company}</p>
+          </div>
+          <div>
+            <p class="role">{job.role}</p>
+            <p class="dim">{job.period}</p>
+          </div>
         </div>
+        <ul class="pillars">
+          {job.pillars.map((pillar) => (
+            <li>
+              <h4>{pillar.name}</h4>
+              <ul class="dim">{pillar.items.map((item) => <li>{item}</li>)}</ul>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 

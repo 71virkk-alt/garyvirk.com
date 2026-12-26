@@ -1,0 +1,76 @@
+---
+// The recorded states of one lab. One set of radio buttons moves the drawing,
+// the checkpoints, and the output together. It works from the keyboard and
+// without JavaScript. Only the Copy button needs a script.
+import Cover from "./Cover.astro";
+import StatusIcon from "./StatusIcon.astro";
+import { bench, type BenchLine } from "../data/bench";
+import type { ProjectVisualization, VisualizationNodeState } from "../data/projects";
+
+interface Props {
+  slug: string;
+  view: ProjectVisualization;
+}
+const { slug, view } = Astro.props;
+const words: Record<VisualizationNodeState, string> = {
+  normal: "OK",
+  failed: "Failed",
+  changed: "Changed",
+  unknown: view.unknown ?? "Not reached"
+};
+// Open on the first fault, because that is what the page is about.
+const first = view.states.findIndex((state) => state.phase === "fault");
+const sources = (id: string) => {
+  const found = bench[slug]?.[id];
+  if (!found) throw new Error(`No output for the ${id} state of ${slug}`);
+  return found;
+};
+const textOf = (line: BenchLine) => (typeof line === "string" ? line : line.part);
+const nameOf = (file: string) => file.split("/").slice(-2).join("/");
+---
+
+<fieldset class="bench states" data-bench style={`--columns:${view.states.length === 4 ? 2 : view.states.length}`}>
+  <legend class="hidden">Recorded states of this lab</legend>
+  {view.states.map((state, index) => (
+    <>
+      <input type="radio" name="bench" id={`bench-${state.id}`} checked={index === first} />
+      <label for={`bench-${state.id}`} class={state.phase}>{state.label}</label>
+    </>
+  ))}
+  <div class="stage">
+    <Cover slug={slug} wide bench={view.states.map((state) => state.id)} />
+    <div class="rail">
+      {view.states.map((state, index) => (
+        <div data-s={index + 1} class={state.phase}>
+          <p>{state.summary}</p>
+          <ol class="path small">
+            {view.nodes.map((node) => {
+              const status = state.nodeStates[node.id] ?? "unknown";
+              return (
+                <li>
+                  <StatusIcon status={status} />
+                  <span>{node.label}<span class="dim">{node.detail}</span></span>
+                  <span class={`is-${status}`}>{words[status]}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      ))}
+    </div>
+    <div class="readout">
+      {view.states.map((state, index) => (
+        <div data-s={index + 1} class={state.phase}>
+          <pre><code>{sources(state.id).flatMap((source) => source.lines).map((line) => <span class:list={[{ part: typeof line !== "string" }]}>{textOf(line)}</span>)}</code></pre>
+          <p class="small dim">
+            {sources(state.id).length === 1
+              ? <a class="link" href={sources(state.id)[0].file}>{nameOf(sources(state.id)[0].file)}</a>
+              : <span>One line from each retest</span>}
+          </p>
+          <button class="pill grab" type="button" data-copy-output aria-label="Copy this output"><span>Copy</span><span aria-hidden="true">Copied</span></button>
+        </div>
+      ))}
+    </div>
+  </div>
+  <p class="hidden" role="status" data-bench-status></p>
+</fieldset>

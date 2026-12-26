@@ -26,6 +26,7 @@ export const profile = {
   focus: "Endpoint support and network troubleshooting.",
   location: "Mississauga, Ontario, Canada",
   shortLocation: "Mississauga, Ontario",
+  status: "Mississauga, ON · Open to IT support & networking roles",
   email: "i@garyvirk.com",
   linkedin: "https://www.linkedin.com/in/gary-virk/",
   introduction:
@@ -44,6 +45,21 @@ export const experience = [
     period: "May 2023 to December 2025",
     summary:
       "Provided on-site end-user support for Windows endpoints, Dell hardware, software, device-level connectivity, imaging, deployment, and ServiceNow ticket records.",
+    /** The highlights below, broken into short items for the homepage. */
+    pillars: [
+      {
+        name: "Diagnose",
+        items: ["Windows, Microsoft Office, and other software", "Wired and Wi-Fi connections", "Dell hardware"]
+      },
+      {
+        name: "Deploy and repair",
+        items: ["Imaging, configuration, and deployment", "Repair and replacement", "Laptops, desktops, workstations, and peripherals"]
+      },
+      {
+        name: "Document",
+        items: ["Tickets managed in ServiceNow", "Diagnosis and actions taken", "Resolution or escalation"]
+      }
+    ],
     highlights: [
       "Diagnosed problems with Windows, Microsoft Office, other software, wired and Wi-Fi connections, and Dell hardware.",
       "Imaged, configured, deployed, repaired, and replaced laptops, desktops, workstations, and peripherals.",

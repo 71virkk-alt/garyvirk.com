@@ -11,13 +11,15 @@ interface Props {
 }
 const { item, guide = false } = Astro.props;
 const origin = guide
-  ? "Example, not captured output"
+  ? "Template"
   : item.origin === "captured"
     ? "Captured in the lab"
     : "Prepared from the lab records";
+// Checklists explain themselves. Only a block of commands or a sample needs a name.
 const numbered = guide && Boolean(item.items?.every((entry) => /^\d+$/.test(entry.label)));
 const inventory = item.id in inventoryStates;
 const redrawn = inventory || item.id === "acl-topology";
+const named = !guide || !item.items?.length;
 const isShot = Boolean(item.src?.endsWith(".png"));
 // The simulator browser window is mostly empty, so the page shows its top part
 // and links to the whole screenshot.
@@ -29,8 +31,8 @@ const cropped = Boolean(item.src?.includes("-users-https-"));
   <p class="dim">{item.caption}</p>
   {isShot ? (
     <figure class:list={["shot", { cropped }]}>
+      <figcaption class="small dim"><span>Packet Tracer{cropped && ", cropped"}</span><a class="link" href={item.src}>Open the {cropped ? "whole " : ""}image</a></figcaption>
       <a href={item.src}><img src={item.src} alt={item.alt ?? ""} width={item.width} height={item.height} loading="lazy" decoding="async" /></a>
-      <figcaption class="from small dim"><span>Packet Tracer screenshot{cropped && ", cropped"}</span><a class="link" href={item.src}>Open the {cropped ? "whole " : ""}image</a></figcaption>
     </figure>
   ) : inventory ? (
     <InventoryMap id={item.id} />
@@ -47,9 +49,9 @@ const cropped = Boolean(item.src?.includes("-users-https-"));
   ) : item.excerpt ? (
     <Output id={item.id} text={item.excerpt} />
   ) : null}
-  {!isShot && (
+  {!isShot && (named || item.download) && (
     <p class="from small dim">
-      <span>{origin}</span>
+      {named && <span>{origin}</span>}
       {redrawn && <a class="link" href={item.src}>Open the original diagram</a>}
       {item.download && <a class="link" href={item.download}>Open the full record</a>}
     </p>

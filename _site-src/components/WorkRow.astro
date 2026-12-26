@@ -1,0 +1,23 @@
+---
+import Cover from "./Cover.astro";
+import Title from "./Title.astro";
+
+interface Props {
+  slug: string;
+  title: string;
+  summary: string;
+  area: string;
+  tools: string;
+}
+const { slug, title, summary, area, tools } = Astro.props;
+---
+
+<a href={`/work/${slug}.html`}>
+  <Cover slug={slug} />
+  <div>
+    <h3><Title text={title} /></h3>
+    <p class="dim summary">{summary}</p>
+  </div>
+  <p class="small tools">{tools}</p>
+  <p class="small dim kind">{area}</p>
+</a>

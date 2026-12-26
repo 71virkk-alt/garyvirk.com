@@ -19,13 +19,17 @@ copyButton?.addEventListener("click", async () => {
 
 document.querySelector<HTMLButtonElement>("[data-print]")?.addEventListener("click", () => window.print());
 
-// A link to a collapsed record opens it first, in browsers that do not do this themselves.
-document.querySelectorAll<HTMLAnchorElement>('a[href^="#evidence-"]').forEach((link) => {
-  link.addEventListener("click", () => {
-    const record = document.getElementById(link.hash.slice(1))?.closest("details");
-    if (record) record.open = true;
-  });
-});
+// An address that points to a collapsed record opens it, in browsers that do
+// not do this themselves.
+const openLinkedRecord = () => {
+  const record = location.hash.startsWith("#evidence-") ? document.getElementById(location.hash.slice(1)) : null;
+  const list = record?.closest("details");
+  if (!list || list.open) return;
+  list.open = true;
+  record?.scrollIntoView();
+};
+window.addEventListener("hashchange", openLinkedRecord);
+openLinkedRecord();
 
 // The button that closes a list of records sits under the last one. Closing it
 // from there would leave the reader further down the page, so bring it back.
@@ -71,22 +75,27 @@ if (areaInputs.length) {
   });
 }
 
-// On a lab page, the switch above the drawing and the step-by-step list agree.
-const picker = document.querySelector("[data-state-picker]");
-const phase = (name: string) => picker?.querySelector<HTMLInputElement>(`[data-phase="${name}"]`);
-const drawing = {
-  fault: document.querySelector<HTMLInputElement>("#drawing-fault"),
-  fixed: document.querySelector<HTMLInputElement>("#drawing-fixed")
-};
-if (picker && drawing.fault && drawing.fixed) {
-  drawing.fault.addEventListener("change", () => { const item = phase("fault"); if (item) item.checked = true; });
-  drawing.fixed.addEventListener("change", () => { const item = phase("fixed") ?? phase("before"); if (item) item.checked = true; });
-  picker.addEventListener("change", (event) => {
-    const name = (event.target as HTMLInputElement).dataset.phase;
-    const match = name === "fault" ? drawing.fault : name === "fixed" ? drawing.fixed : null;
-    if (match) match.checked = true;
+// Copy the output of the state that is showing, exactly as it was recorded.
+const benchStatus = document.querySelector<HTMLElement>("[data-bench-status]");
+document.querySelectorAll<HTMLButtonElement>("[data-copy-output]").forEach((button) => {
+  let timer = 0;
+  button.addEventListener("click", async () => {
+    const lines = [...(button.parentElement?.querySelectorAll("code > span") ?? [])].map((line) => line.textContent ?? "");
+    let copied = true;
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+    } catch {
+      copied = false;
+    }
+    button.classList.toggle("done", copied);
+    if (benchStatus) benchStatus.textContent = copied ? "Output copied" : "Copy did not work. Select the text instead.";
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      button.classList.remove("done");
+      if (benchStatus) benchStatus.textContent = "";
+    }, 1800);
   });
-}
+});
 
 // The phone menu closes after a choice, on Escape, and when leaving the page.
 const menu = document.querySelector<HTMLDetailsElement>("[data-menu]");

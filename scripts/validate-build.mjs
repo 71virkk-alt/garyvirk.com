@@ -14,7 +14,8 @@ const { claimRegister, credentials, resumePdf, skills } = await import(
 const { caseCopy, featuredLab, fixedOutputs, keyLines, rowLabs, sideLabs } = await import(
   new URL("../_site-src/data/case-copy.ts", import.meta.url)
 );
-const { covers } = await import(new URL("../_site-src/data/covers.ts", import.meta.url));
+const { covers, draw } = await import(new URL("../_site-src/data/covers.ts", import.meta.url));
+const { bench } = await import(new URL("../_site-src/data/bench.ts", import.meta.url));
 const { inventoryStates } = await import(new URL("../_site-src/data/inventory.ts", import.meta.url));
 const deployScript = readFileSync(join(repoRoot, "deploy.sh"), "utf8");
 const stylesheet = readFileSync(join(repoRoot, "_site-src/styles/site.css"), "utf8");
@@ -257,7 +258,12 @@ for (const phrase of [
   "data-copy-email",
   "Field Service / End-User Support Technician",
   "Experis / Manpower Services Canada Ltd.",
-  "Dell Canada assignment at Cummins",
+  "<h3>Cummins</h3>",
+  "On site for Dell Canada, through Experis / Manpower Services Canada Ltd.",
+  "May 2023 to December 2025",
+  "Diagnose",
+  "Deploy and repair",
+  "Document",
   "Computer Systems Technician - Networking"
 ]) {
   assert(home.includes(phrase), `Homepage is missing required content: ${phrase}`);
@@ -321,26 +327,76 @@ for (const slug of Object.keys(caseCopy)) {
 for (const slug of [featuredLab, ...sideLabs, ...rowLabs]) {
   assert(home.includes(`href="/work/${slug}.html"`), `Homepage does not link to ${slug}.`);
 }
-// Every lab drawing has a fault and a fixed state, each with its own sentence.
+// Every lab card has a fault and a fixed state, each with its own short line.
 for (const project of publishedProjects) {
   const cover = covers[project.slug];
   const lab = project.kind === "executed-lab";
   assert(
     Boolean(cover?.before && cover?.after) === lab,
-    `${project.slug} drawing must have both state captions if it is a lab, and none if it is a guide.`
+    `${project.slug} drawing must have both state captions if it is a lab, and none if it is a playbook.`
   );
+  const art = cover ? draw(project.slug) : "";
   assert(
-    ['class="fault"', 'class="fixed"'].every((group) => cover.art.includes(group) === lab),
-    `${project.slug} drawing must have a fault and a fixed state if it is a lab, and neither if it is a guide.`
+    ['class="fault"', 'class="fixed"'].every((group) => art.includes(group) === lab),
+    `${project.slug} drawing must have a fault and a fixed state if it is a lab, and neither if it is a playbook.`
   );
+  // On a phone both lines share one row of a card. Different lengths leave a gap.
+  for (const line of [cover?.before, cover?.after]) {
+    assert(!lab || line?.length <= 28, `${project.slug} card caption is too long for one line on a phone: ${line}`);
+  }
+  assert(Boolean(project.visualization) === lab && Boolean(bench[project.slug]) === lab, `${project.slug} must have a workbench only if it is a lab.`);
+  if (!lab) continue;
+  // The drawing, the checkpoints, and the output must cover the same states.
+  const { nodes, states } = project.visualization;
+  const ids = states.map((state) => state.id).join();
+  assert(
+    ids === Object.keys(cover.states ?? {}).join() && ids === Object.keys(bench[project.slug]).join(),
+    `${project.slug} workbench parts do not cover the same states.`
+  );
+  const phaseOf = (id) => states.find((state) => state.id === id)?.phase;
+  assert(
+    cover.card.fault.every((id) => phaseOf(id) === "fault") && phaseOf(cover.card.fixed) === "fixed",
+    `${project.slug} card shows a state from the wrong phase.`
+  );
+  const page = read(`work/${project.slug}.html`);
+  for (const state of states) {
+    assert(["before", "fault", "fixed"].includes(state.phase), `${project.slug} state ${state.id} has no phase.`);
+    assert(nodes.every((node) => state.nodeStates[node.id]), `${project.slug} state ${state.id} leaves out a checkpoint.`);
+    assert(
+      state.artifactIds.length > 0 && state.artifactIds.every((id) => project.evidence.some((item) => item.id === id)),
+      `${project.slug} state ${state.id} names an unknown record.`
+    );
+    assert(page.includes(`id="bench-${state.id}"`), `${project.slug} workbench has no control for ${state.id}.`);
+    // Output in the workbench must be real lines of the file it links to.
+    for (const { file, lines } of bench[project.slug][state.id] ?? []) {
+      const recorded = read(file.slice(1)).split(/\r?\n/).map((line) => line.trim());
+      assert(state.phase === "fixed" || page.includes(`href="${file}"`), `${project.slug} does not link the output of ${state.id}.`);
+      for (const line of lines) {
+        assert(
+          typeof line === "string"
+            ? recorded.includes(line)
+            : recorded.some((full) => full.includes(line.part) && full !== line.part),
+          `${project.slug} output for ${state.id} is not in ${file}: ${line.part ?? line}`
+        );
+      }
+    }
+  }
 }
 assert(
   [featuredLab, ...sideLabs, ...rowLabs].length === 6 && home.includes('id="labs-fixed"'),
   "Homepage must show six labs with a fault and fix switch."
 );
-for (const phrase of ["Cummins", "Dell Canada", "more than two and a half years on site"]) {
-  assert(home.match(/<p class="intro">[\s\S]*?<\/p>/)?.[0].includes(phrase), `Homepage introduction is missing: ${phrase}.`);
+const intro = home.match(/<p class="intro">[\s\S]*?<\/p>/)?.[0].replace(/\s+/g, " ") ?? "";
+for (const phrase of ["Cummins", "Dell Canada", "more than two and a half years on site", "ServiceNow", "isolated drills"]) {
+  assert(intro.includes(phrase), `Homepage introduction is missing: ${phrase}.`);
 }
+assert(!intro.includes("<strong"), "Homepage introduction has bold text in the middle of a sentence.");
+const opening = home.slice(home.indexOf("<main"), home.indexOf('id="work"'));
+assert((opening.match(/Mississauga/g) || []).length === 1, "The top of the homepage must name Mississauga once.");
+assert(
+  /<figcaption[^>]*>Mississauga, ON · Open to IT support &amp; networking roles<\/figcaption>/.test(home),
+  "Portrait caption has changed."
+);
 // The inventory rows on the page must match the published comparison results.
 const inventoryRoot = join(distRoot, "work-assets/evidence/network-inventory-v5");
 const expectedDevices = JSON.parse(readFileSync(join(inventoryRoot, "expected-inventory.json"), "utf8")).devices;
@@ -388,19 +444,39 @@ for (const [id, lines] of Object.entries(keyLines)) {
   }
 }
 assert(
-  (work.match(/<li data-area="(?:networking|endpoint-support|systems)"/g) || []).length === publishedProjects.length,
-  "Work index does not list every published project once with a known area."
+  (work.match(/<li data-area="(?:networking|endpoint-support|systems)"/g) || []).length ===
+    publishedProjects.filter((project) => project.kind === "executed-lab").length,
+  "Work index does not list every lab once with a known area."
+);
+assert(
+  (work.match(/<li data-playbook/g) || []).length === publishedProjects.filter((project) => project.kind === "technical-note").length,
+  "Work index does not list every playbook once."
+);
+assert(
+  work.indexOf("Executed labs</h2>") > 0 &&
+    work.lastIndexOf("data-area=") < work.indexOf("Deskside triage playbooks</h2>") &&
+    work.indexOf("Deskside triage playbooks</h2>") < work.indexOf("data-playbook"),
+  "Work index must list labs and playbooks in two separate sections."
 );
 // A skill must name where it was used, and any lab it names must be published.
 for (const skill of skills) {
   assert(skill.onSite || skill.labs?.length > 0, `Skill has no source: ${skill.name}.`);
   for (const slug of skill.labs ?? []) assert(publishedSlugs.has(slug), `Skill ${skill.name} names an unpublished lab: ${slug}.`);
 }
-assert(work.includes("They are not lab results."), "Work index does not separate guides from labs.");
-assert(
-  work.includes("Nothing here comes from an employer’s systems or tickets."),
-  "Work index is missing its employer-records statement."
-);
+// One note covers how the labs were kept clean. It must stay true: some labs use
+// the RFC 5737 ranges and some use private subnets.
+const hygiene = work.slice(work.indexOf('id="hygiene-title"')).replace(/\s+/g, " ");
+for (const phrase of [
+  "RFC 5737",
+  "192.0.2.0/24",
+  "198.51.100.0/24",
+  "or private lab subnets",
+  "Playbooks link the vendor documents they follow.",
+  "Nothing here comes from an employer’s systems or tickets."
+]) {
+  assert(hygiene.includes(phrase), `Work index lab hygiene note is missing: ${phrase}`);
+}
+assert(work.includes("Built from Microsoft, Apple, and Dell documentation."), "Work index does not say where the playbooks come from.");
 
 const publishedPacketEvidencePaths = [
   "work-assets/evidence/dhcp-native-v10/scenarios/baseline.json",
@@ -547,24 +623,27 @@ for (const slug of selectedSlugs) {
   const casePage = read(casePath);
   const project = projects.find((item) => item.slug === slug);
   assert(casePage.includes('aria-label="Lab summary"'), `${casePath} has no summary.`);
-  assert(casePage.includes("Result and limits"), `${casePath} has no result and limits section.`);
+  for (const phrase of ["Executed lab,", "How I isolated it", "Outcome &amp; scope"]) {
+    assert(casePage.includes(phrase), `${casePath} is missing: ${phrase}`);
+  }
+  assert(casePage.includes(project.limitation), `${casePath} does not state its scope.`);
   assert(!casePage.includes("My role:"), `${casePath} contains an unsupported personal-ownership label.`);
-  // Every published claim must appear with a working link to its evidence.
+  // Every published claim must appear, with all of its evidence on the same page.
   for (const claim of project.claims) {
+    assert(casePage.includes(claim.publicWording), `${casePath} does not show claim ${claim.id}.`);
+    assert(claim.evidenceRefs.length > 0, `${casePath} has no evidence for claim ${claim.id}.`);
     for (const ref of claim.evidenceRefs) {
-      assert(
-        casePage.includes(`href="#evidence-${ref}"`) && casePage.includes(`id="evidence-${ref}"`),
-        `${casePath} does not link claim ${claim.id} to evidence ${ref}.`
-      );
+      assert(casePage.includes(`id="evidence-${ref}"`), `${casePath} does not show evidence ${ref} for claim ${claim.id}.`);
     }
   }
   assert(
     (casePage.match(/id="evidence-/g) || []).length >= 3,
     `${casePath} does not contain enough selected evidence.`
   );
-  if (slug !== "packet-triage-library") {
-    assert(casePage.includes("data-state-picker"), `${casePath} has no fault and retest view.`);
-  }
+  assert(
+    casePage.includes("data-bench") && casePage.indexOf("data-bench") < casePage.indexOf('id="problem"'),
+    `${casePath} has no workbench at the top.`
+  );
   assert(
     sitemap.includes(`https://garyvirk.com/${casePath}`),
     `sitemap.xml has no URL for ${casePath}.`
@@ -584,7 +663,7 @@ for (const phrase of [
   "Running it again",
   "Settings and data check",
   "File list",
-  "It does not cover Windows installers, Intune"
+  "Windows installers, Intune, Configuration Manager, MDM"
 ]) {
   assert(deploymentPage.includes(phrase), `Endpoint deployment case is missing: ${phrase}`);
 }
@@ -598,14 +677,17 @@ for (const slug of technicalNoteSlugs) {
   const notePath = `work/${slug}.html`;
   const notePage = read(notePath);
   for (const phrase of [
-    "Support guide",
-    "It is not a lab result or a repair record.",
-    "Example, not captured output",
+    "Deskside playbook,",
+    "Based on",
+    "are out of scope.",
     "Sources"
   ]) {
-    assert(notePage.includes(phrase), `${notePath} is missing its guide boundary: ${phrase}`);
+    assert(notePage.includes(phrase), `${notePath} is missing: ${phrase}`);
   }
-  assert(!notePage.includes("Captured in the lab"), `${notePath} presents an example as captured output.`);
+  // A playbook must never look like a lab.
+  for (const phrase of ["Captured in the lab", "Prepared from the lab records", "Executed lab", "data-bench"]) {
+    assert(!notePage.includes(phrase), `${notePath} presents a playbook as a lab: ${phrase}`);
+  }
   assert(
     (notePage.match(/href="https:\/\/(?:learn\.microsoft\.com|support\.apple\.com|www\.dell\.com)/g) || []).length >= 2,
     `${notePath} does not contain enough visible primary-source links.`
@@ -725,6 +807,12 @@ if (existsSync(distRoot)) {
     "cutting-edge",
     "I help people get back to work.",
     "Move cursor",
+    "Shown in:",
+    "on purpose",
+    "made-up",
+    "How it was checked",
+    "Result and limits",
+    "not a lab result",
     "Shows how I",
     "I built the collector",
     "I wrote the policy intent",
@@ -737,6 +825,12 @@ if (existsSync(distRoot)) {
   for (const phrase of forbiddenCopy) {
     assert(!combinedHtml.includes(phrase), `Public copy contains a blocked phrase: ${phrase}`);
   }
+
+  // Motion is one pulse per drawing, and none for people who ask for less.
+  assert(
+    /prefers-reduced-motion: reduce\) \{\s*\* \{ transition: none !important; animation: none !important; \}\s*\.pulse \{ display: none; \}/.test(stylesheet),
+    "Reduced motion must switch off every transition and pulse."
+  );
 
   // Design consistency: one font family, one size scale, two weights, one header.
   const sizes = new Set([...stylesheet.matchAll(/font-size:\s*([^;}]+)/g)].map((match) => match[1].trim()));

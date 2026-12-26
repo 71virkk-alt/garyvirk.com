@@ -1,5 +1,5 @@
 ---
-import { covers } from "../data/covers";
+import { covers, draw } from "../data/covers";
 
 interface Props {
   slug: string;
@@ -8,19 +8,21 @@ interface Props {
   wide?: boolean;
   /** Lets the browser carry this drawing from one page to the next. */
   carry?: boolean;
+  /** The states to include, in order, when a workbench controls the drawing. */
+  bench?: string[];
 }
-const { slug, decorative = true, wide = false, carry = true } = Astro.props;
-const cover = covers[slug];
-if (!cover) throw new Error(`No cover for ${slug}`);
+const { slug, decorative = true, wide = false, carry = true, bench } = Astro.props;
+const art = draw(slug, bench);
+const playbook = !covers[slug].states && slug !== "not-found";
 ---
 
-<span class:list={["cover", { wide }]} style={carry ? `view-transition-name:cover-${slug}` : undefined}>
+<span class:list={["cover", { wide, playbook }]} style={carry ? `view-transition-name:cover-${slug}` : undefined}>
   <svg
     viewBox="0 0 800 450"
     preserveAspectRatio="xMidYMid slice"
     role={decorative ? undefined : "img"}
     aria-hidden={decorative ? "true" : undefined}
-    aria-label={decorative ? undefined : cover.label}
-    set:html={cover.art}
+    aria-label={decorative ? undefined : covers[slug].label}
+    set:html={art}
   />
 </span>

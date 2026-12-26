@@ -9,7 +9,7 @@ export type CaseCopy = {
   lede: string;
   /** What the user sees and why the cause is not obvious. */
   problem: string;
-  /** Plain-language steps. Guides use the approach text from projects.ts. */
+  /** Plain-language steps. Playbooks use the approach text from projects.ts. */
   steps?: string[];
   area: "Endpoint support" | "Networking" | "Systems";
   tools: string;
@@ -23,7 +23,7 @@ export const caseCopy: Record<string, CaseCopy> = {
   "windows-endpoint-readiness": {
     title: "“The network is down” was DNS",
     summary: "The service answered by IP address but not by name. One PowerShell check told the two apart.",
-    lede: "A user reports that the network is down. On this Windows 11 machine the network was fine and only name lookup had failed. A PowerShell script checks each step in order and shows where the connection stops.",
+    lede: "A user reports that the network is down. The network was fine and only name lookup had failed. A PowerShell script checks each step in order and shows where the connection stops.",
     problem: "“The network is down” can mean many things. The laptop might have no usable address, no route to the service, or a working connection with broken name lookup. Each one needs a different fix, so the first job is to find out which it is.",
     steps: [
       "Collected the adapter, address, route, DNS server, gateway reply, name lookup, and a direct test of port 8443. Nothing on the laptop was changed.",
@@ -44,7 +44,7 @@ export const caseCopy: Record<string, CaseCopy> = {
   "network-access-control": {
     title: "One access rule blocked user HTTPS",
     summary: "A deny rule placed too early cut users off from the server. Removing it restored access and kept guests out of the admin network.",
-    lede: "One extra line in a Cisco access list stopped users from reaching the server. The rule counters showed which line was responsible. After the fix, the traffic that should stay blocked was tested too.",
+    lede: "One extra line in a Cisco access list stopped users from reaching the server. The rule counters named the line. After removing it, I also tested the traffic that has to stay blocked.",
     problem: "Access list rules are read from top to bottom, and the first match wins. A deny placed above the right permit blocks traffic that should be allowed. Fixing it carelessly can open something that should stay closed.",
     steps: [
       "Listed the traffic that must work, the traffic that must stay blocked, and the traffic that should not change.",
@@ -86,7 +86,7 @@ export const caseCopy: Record<string, CaseCopy> = {
   "packet-triage-library": {
     title: "Four captures, four faults",
     summary: "A failed name lookup, a refused connection, a duplicate address, and an MTU problem, each found in a few frames.",
-    lede: "Four short cases, each with its own fault. For each one, a few fields in the capture explain what the user saw. A second capture shows the result after the change.",
+    lede: "Four short cases, each with its own fault. A few fields in the capture explain what the user saw, and a second capture confirms the change worked.",
     problem: "A packet capture can hold thousands of frames. The useful skill is knowing which few explain the problem, and proving with a second capture that the change worked.",
     steps: [
       "Wrote down where the capture was taken and what the user saw.",
@@ -149,7 +149,7 @@ export const caseCopy: Record<string, CaseCopy> = {
   "smb-share-access": {
     title: "Wrong password or no permission?",
     summary: "Two users cannot open the same file share. One has the wrong password and the other has no access.",
-    lede: "Two people report that they cannot open a shared folder. The server is up for both. One is stopped at sign-in and the other at the share itself, so they need different fixes.",
+    lede: "Two people cannot open the same shared folder. One is stopped at sign-in and the other at the share itself, so they need different fixes.",
     problem: "Both users say the same thing: the shared folder will not open. Resetting a password will not help someone who was never given access, and adding access will not help someone with the wrong password.",
     steps: [
       "Created two test users and one read-only share.",
@@ -214,7 +214,7 @@ export const caseCopy: Record<string, CaseCopy> = {
   "endpoint-deployment-rollback": {
     title: "A bad release, rolled back",
     summary: "Version 2.0.0 installed cleanly but failed its health check. The last working version came back, then a corrected one went out.",
-    lede: "A software package can pass every file check and still not run. Here version 2.0.0 installs, fails its health check, and is replaced by the last working version. The user’s settings and data stay as they were.",
+    lede: "A package can pass every file check and still not run. Version 2.0.0 installs, fails its health check, and is replaced by the last working version, with the settings and data files unchanged.",
     problem: "A new version is installed and every package check passes, but the application does not work. The user needs a working version back quickly, with their settings and data untouched.",
     steps: [
       "Installed version 1.0.0 and recorded its health, the settings file, and the user data file.",
@@ -266,7 +266,7 @@ export const caseCopy: Record<string, CaseCopy> = {
   "enterprise-wifi-triage": {
     title: "Connected to Wi-Fi, no access",
     summary: "Six checks, from the adapter to the service, and what to record for the next team.",
-    lede: "The network name is visible but nothing loads. These checks go from the adapter to the service in order, so the ticket reaches the right team with the right details.",
+    lede: "The network name is visible but nothing loads. Work from the adapter to the service in order, so the ticket reaches the right team with the right details.",
     problem: "The network is visible, but the user cannot reach internal services. Windows may have failed to join, failed to sign in, received no usable address, or failed at a later step.",
     area: "Networking",
     tools: "Windows 11, 802.1X",
