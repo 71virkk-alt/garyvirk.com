@@ -32,6 +32,9 @@ export const profile = {
     "Gary Virk is an IT specialist in Mississauga, Ontario. On-site endpoint support at Cummins for Dell Canada, a CCNA, and ten documented troubleshooting labs."
 } as const;
 
+/** Made from the resume page by scripts/build-resume-pdf.mjs. */
+export const resumePdf = "/gary-virk-resume.pdf";
+
 export const experience = [
   {
     company: "Experis / Manpower Services Canada Ltd.",
@@ -71,6 +74,7 @@ export const skills: Skill[] = [
   { name: "Windows imaging, setup, and deployment", onSite: true },
   { name: "Dell laptop, desktop, and workstation repair", onSite: true },
   { name: "Microsoft Office and software support", onSite: true },
+  { name: "Peripheral setup and replacement", onSite: true },
   { name: "ServiceNow tickets, notes, and escalations", onSite: true },
   { name: "Wired and Wi-Fi connectivity", onSite: true, labs: ["windows-endpoint-readiness"] },
   { name: "DNS and DHCP", labs: ["windows-endpoint-readiness", "dhcp-failure-isolation"] },

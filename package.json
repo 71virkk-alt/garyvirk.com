@@ -11,6 +11,7 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "publish:root": "node scripts/publish-root.mjs",
+    "resume:pdf": "node scripts/build-resume-pdf.mjs",
     "validate": "node scripts/validate-build.mjs",
     "release:prepare": "pnpm build && pnpm validate && pnpm publish:root"
   },

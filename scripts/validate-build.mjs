@@ -2,18 +2,20 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { resumeFingerprint } from "./resume-text.mjs";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const distRoot = join(repoRoot, ".site-dist");
 const errors = [];
 const { projects } = await import(new URL("../_site-src/data/projects.ts", import.meta.url));
-const { claimRegister, credentials, skills } = await import(
+const { claimRegister, credentials, resumePdf, skills } = await import(
   new URL("../_site-src/data/site.ts", import.meta.url)
 );
-const { caseCopy, featuredLab, keyLines, rowLabs, sideLabs } = await import(
+const { caseCopy, featuredLab, fixedOutputs, keyLines, rowLabs, sideLabs } = await import(
   new URL("../_site-src/data/case-copy.ts", import.meta.url)
 );
 const { covers } = await import(new URL("../_site-src/data/covers.ts", import.meta.url));
+const { inventoryStates } = await import(new URL("../_site-src/data/inventory.ts", import.meta.url));
 const deployScript = readFileSync(join(repoRoot, "deploy.sh"), "utf8");
 const stylesheet = readFileSync(join(repoRoot, "_site-src/styles/site.css"), "utf8");
 
@@ -328,12 +330,42 @@ for (const project of publishedProjects) {
     `${project.slug} drawing must have both state captions if it is a lab, and none if it is a guide.`
   );
   assert(
-    !lab || /class="(?:fixed|mark)"/.test(cover.art),
-    `${project.slug} drawing has no fixed state.`
+    ['class="fault"', 'class="fixed"'].every((group) => cover.art.includes(group) === lab),
+    `${project.slug} drawing must have a fault and a fixed state if it is a lab, and neither if it is a guide.`
   );
 }
-// The line at the top of the homepage points to the lab it comes from.
-assert(home.includes('id="trace-fix"') && home.includes("From my lab: one rule blocks every user."), "Homepage has no labelled lab line.");
+assert(
+  [featuredLab, ...sideLabs, ...rowLabs].length === 6 && home.includes('id="labs-fixed"'),
+  "Homepage must show six labs with a fault and fix switch."
+);
+for (const phrase of ["Cummins", "Dell Canada", "more than two and a half years on site"]) {
+  assert(home.match(/<p class="intro">[\s\S]*?<\/p>/)?.[0].includes(phrase), `Homepage introduction is missing: ${phrase}.`);
+}
+// The inventory rows on the page must match the published comparison results.
+const inventoryRoot = join(distRoot, "work-assets/evidence/network-inventory-v5");
+const expectedDevices = JSON.parse(readFileSync(join(inventoryRoot, "expected-inventory.json"), "utf8")).devices;
+const driftResults = { changed_ip: "Moved", missing_device: "Missing", new_device: "New, identity uncertain" };
+for (const [id, { state, rows }] of Object.entries(inventoryStates)) {
+  const record = JSON.parse(readFileSync(join(inventoryRoot, state, "drift.json"), "utf8"));
+  const names = new Set([...expectedDevices, ...record.devices].map((device) => device.device_id));
+  assert(rows.length === names.size, `${id} does not list every device in the record.`);
+  for (const row of rows) {
+    const drift = record.drift.filter((item) => item.device_id === row.device).map((item) => item.type);
+    assert(
+      row.expected === expectedDevices.find((device) => device.device_id === row.device)?.addresses[0] &&
+        row.found === record.devices.find((device) => device.device_id === row.device)?.addresses[0].address &&
+        row.result === (drift.map((type) => driftResults[type]).find(Boolean) ?? "Matches") &&
+        drift.includes("uncertain_observation") === row.result.includes("uncertain"),
+      `${id} does not match the record for ${row.device}.`
+    );
+  }
+}
+const siteScript = readFileSync(join(repoRoot, "_site-src/scripts/site.ts"), "utf8");
+assert(
+  stylesheet.includes("html:not(.ready) * { transition: none !important; }") && siteScript.includes('classList.add("ready")'),
+  "Fades must stay off until the page is ready, or both drawing states show while it loads."
+);
+for (const id of fixedOutputs) assert(Boolean(keyLines[id]), `Marked as a fix but has no highlighted line: ${id}.`);
 // The redrawn topology must keep every value of the published diagram.
 const topologySource = readFileSync(
   join(distRoot, "work-assets/evidence/network-access-control/packet-tracer/topology.svg"),
@@ -473,13 +505,29 @@ for (const phrase of [
   "Dell Canada assignment at Cummins",
   "May 2023 to December 2025",
   "Computer Systems Technician - Networking",
-  "Print or save as PDF"
+  "Download PDF",
+  "data-print"
 ]) {
   assert(resume.includes(phrase), `Resume is missing required content: ${phrase}`);
 }
 assert(!resume.includes("Bluum"), "Resume contains an unverified employment entry.");
 assert(!resume.includes("more than three years"), "Resume contains an unsupported duration claim.");
-assert(!resume.includes(".pdf"), "Resume page still links to a stale PDF.");
+assert(
+  [...resume.matchAll(/href="([^"]+\.pdf)"/g)].every(([, href]) => href === resumePdf) && resume.includes(`href="${resumePdf}"`),
+  "Resume page must link to its own PDF and no other."
+);
+const pdfPath = join(distRoot, resumePdf.slice(1));
+if (existsSync(pdfPath)) {
+  const pdf = readFileSync(pdfPath).toString("latin1");
+  assert((pdf.match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length === 1, "Resume PDF is not one page.");
+  assert(!/\/Users\/|@gmail\.com/i.test(pdf), "Resume PDF contains private information.");
+} else {
+  assert(false, "Resume PDF is missing. Run pnpm resume:pdf.");
+}
+assert(
+  JSON.parse(readFileSync(join(repoRoot, "scripts/resume-pdf.json"), "utf8")).page === resumeFingerprint(resume),
+  "Resume PDF is older than the resume page. Run pnpm resume:pdf, then build again."
+);
 
 const selectedSlugs = [
   "windows-endpoint-readiness",
@@ -530,12 +578,12 @@ assert(
   "Endpoint deployment case still publishes the removed generic illustration."
 );
 for (const phrase of [
-  "Controlled health failure",
-  "Rollback retest",
-  "New-process retest",
-  "Already-compliant rerun",
-  "Configuration and user-state check",
-  "Public evidence manifest",
+  "The failed release",
+  "Back on 1.0.0",
+  "Retest in a new shell",
+  "Running it again",
+  "Settings and data check",
+  "File list",
   "It does not cover Windows installers, Intune"
 ]) {
   assert(deploymentPage.includes(phrase), `Endpoint deployment case is missing: ${phrase}`);
@@ -694,7 +742,8 @@ if (existsSync(distRoot)) {
   const sizes = new Set([...stylesheet.matchAll(/font-size:\s*([^;}]+)/g)].map((match) => match[1].trim()));
   for (const size of sizes) {
     assert(
-      /^var\(--size-[1-6]\)$/.test(size) || ["38px", "30px"].includes(size),
+      // The pixel sizes are labels inside the drawings, which scale with them.
+      /^var\(--size-[1-6]\)$/.test(size) || ["32px", "26px", "18px", "13px"].includes(size),
       `Stylesheet uses a font size outside the scale: ${size}.`
     );
   }

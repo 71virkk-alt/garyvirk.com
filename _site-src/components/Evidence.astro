@@ -1,5 +1,7 @@
 ---
 import type { EvidenceArtifact } from "../data/projects";
+import { inventoryStates } from "../data/inventory";
+import InventoryMap from "./InventoryMap.astro";
 import Output from "./Output.astro";
 import Topology from "./Topology.astro";
 
@@ -14,20 +16,26 @@ const origin = guide
     ? "Captured in the lab"
     : "Prepared from the lab records";
 const numbered = guide && Boolean(item.items?.every((entry) => /^\d+$/.test(entry.label)));
-const redrawn = item.id === "acl-topology";
+const inventory = item.id in inventoryStates;
+const redrawn = inventory || item.id === "acl-topology";
 const isShot = Boolean(item.src?.endsWith(".png"));
 // The simulator browser window is mostly empty, so the page shows its top part
 // and links to the whole screenshot.
 const cropped = Boolean(item.src?.includes("-users-https-"));
 ---
 
-<article class:list={["record", { shot: isShot, cropped }]} id={`evidence-${item.id}`}>
+<article class="record" id={`evidence-${item.id}`}>
   <h3>{item.title}</h3>
   <p class="dim">{item.caption}</p>
-  {redrawn ? (
+  {isShot ? (
+    <figure class:list={["shot", { cropped }]}>
+      <a href={item.src}><img src={item.src} alt={item.alt ?? ""} width={item.width} height={item.height} loading="lazy" decoding="async" /></a>
+      <figcaption class="from small dim"><span>Packet Tracer screenshot{cropped && ", cropped"}</span><a class="link" href={item.src}>Open the {cropped ? "whole " : ""}image</a></figcaption>
+    </figure>
+  ) : inventory ? (
+    <InventoryMap id={item.id} />
+  ) : redrawn ? (
     <Topology />
-  ) : item.src ? (
-    <a href={item.src}><img src={item.src} alt={item.alt ?? ""} width={item.width} height={item.height} loading="lazy" decoding="async" /></a>
   ) : numbered ? (
     <ol class="steps" style="margin-top:16px">{item.items?.map((step) => <li><span>{step.value}</span></li>)}</ol>
   ) : guide && item.items?.length ? (
@@ -39,7 +47,11 @@ const cropped = Boolean(item.src?.includes("-users-https-"));
   ) : item.excerpt ? (
     <Output id={item.id} text={item.excerpt} />
   ) : null}
-  <p class="from small dim">
-    {origin}{cropped && ", cropped here"}{redrawn && <>. <a class="link" href={item.src}>Open the original diagram</a></>}{item.download && <>. <a class="link" href={item.download}>Open the {cropped ? "whole image" : isShot ? "image" : "full record"}</a></>}
-  </p>
+  {!isShot && (
+    <p class="from small dim">
+      <span>{origin}</span>
+      {redrawn && <a class="link" href={item.src}>Open the original diagram</a>}
+      {item.download && <a class="link" href={item.download}>Open the full record</a>}
+    </p>
+  )}
 </article>

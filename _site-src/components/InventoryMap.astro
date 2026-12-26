@@ -1,0 +1,26 @@
+---
+// One inventory comparison as rows of text. The original diagram is still
+// published and linked under it.
+import StatusIcon from "./StatusIcon.astro";
+import { inventoryStates } from "../data/inventory";
+
+const { id } = Astro.props as { id: string };
+const view = inventoryStates[id];
+if (!view) throw new Error(`No inventory rows for ${id}`);
+---
+
+<ul class:list={["inventory", view.state]}>
+  {view.rows.map((row) => {
+    const ok = row.result === "Matches";
+    return (
+      <li class={ok ? undefined : "off"}>
+        <StatusIcon status={ok ? "normal" : row.result === "Missing" ? "failed" : "changed"} />
+        <p>{row.device}</p>
+        <p class="small mono">
+          {ok ? row.found : <><span class="dim">{row.expected ?? "Not on the list"}</span> <span class="to">{row.expected ? "now" : "found at"}</span> {row.found ?? "no reply"}</>}
+        </p>
+        <p class="small result">{row.result}</p>
+      </li>
+    );
+  })}
+</ul>

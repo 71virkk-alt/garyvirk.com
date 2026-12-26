@@ -1,4 +1,5 @@
 ---
+import StatusIcon from "./StatusIcon.astro";
 import type { ProjectVisualization, VisualizationNodeState } from "../data/projects";
 
 interface Props {
@@ -22,7 +23,7 @@ const phaseOf = (state: ProjectVisualization["states"][number]) =>
   state.label === "After the fix" ? "fixed" : state.label === "Before the fault" ? "before" : view.states.indexOf(state) === first ? "fault" : undefined;
 ---
 
-<fieldset class="states" data-state-picker>
+<fieldset class="states picker" style={`--columns:${view.states.length === 4 ? 2 : view.states.length}`} data-state-picker>
   <legend class="dim">The same lab, step by step. Choose one of the recorded states.</legend>
   {view.states.map((state, index) => (
     <>
@@ -31,19 +32,14 @@ const phaseOf = (state: ProjectVisualization["states"][number]) =>
     </>
   ))}
   {view.states.map((state) => (
-    <div class="panel">
+    <div class:list={["panel", { repaired: phaseOf(state) === "fixed" }]}>
       <p>{state.summary}</p>
       <ol class="path">
         {view.nodes.map((node) => {
           const status = state.nodeStates[node.id] ?? "unknown";
           return (
             <li>
-              <svg viewBox="0 0 24 24" aria-hidden="true" class={`is-${status}`} fill="none" stroke="currentColor" stroke-width="2">
-                {status === "normal" && <circle cx="12" cy="12" r="6" fill="currentColor" stroke="none" />}
-                {status === "failed" && <path d="M6 6l12 12M18 6L6 18" stroke-width="3" />}
-                {status === "changed" && <circle cx="12" cy="12" r="6.5" stroke-width="3" />}
-                {status === "unknown" && <circle cx="12" cy="12" r="7" stroke-dasharray="2 3.5" opacity=".7" />}
-              </svg>
+              <StatusIcon status={status} />
               <span>{node.label}<br /><span class="dim small">{node.detail}</span></span>
               <span class:list={["small", `is-${status}`]}>{words[status]}</span>
             </li>

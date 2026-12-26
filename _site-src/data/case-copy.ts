@@ -107,12 +107,12 @@ export const caseCopy: Record<string, CaseCopy> = {
   "network-inventory-drift": {
     title: "What changed on the network",
     summary: "A scan compared with the expected device list finds what is missing, new, moved, or uncertain.",
-    lede: "This lab compares a list of expected devices with what a scan actually finds. It separates real changes from one result that is too uncertain to act on.",
+    lede: "This lab compares a list of expected devices with what a scan actually finds. It separates real changes from a device it could not identify for certain.",
     problem: "Device lists go out of date. When a scan and the list disagree, some differences are real changes and others are only weak results. Treating a weak result as fact sends someone to fix a problem that does not exist.",
     steps: [
       "Wrote down the expected devices, their addresses, and the exact targets allowed in the scan.",
       "Ran a baseline scan that showed no differences.",
-      "Removed one device, added one, changed one address, and left one result uncertain, then scanned again.",
+      "Took the printer away, moved the workstation, and added a device that was not on the list, then scanned again.",
       "Put everything back, compared again, rebuilt the network from scratch, and compared once more."
     ],
     area: "Networking",
@@ -307,14 +307,24 @@ export const keyLines: Record<string, string[]> = {
   "deployment-data-boundary": ["configuration_result=unchanged", "user_state_result=unchanged"]
 };
 
+// Output blocks that show a working result. Their deciding line is marked in
+// green. All others show a fault and are marked in coral.
+export const fixedOutputs = new Set([
+  "win-dns-retest",
+  "acl-correction",
+  "tls-certificate-check",
+  "smb-config",
+  "proxy-config",
+  "ssh-mode-correction",
+  "deployment-rollback-retest",
+  "deployment-data-boundary"
+]);
+
+// The homepage shows the six Windows and networking labs. The rest are on the
+// Work page.
 export const featuredLab = "network-access-control";
 export const sideLabs = ["windows-endpoint-readiness", "dhcp-failure-isolation"];
-export const rowLabs = [
-  "endpoint-deployment-rollback",
-  "smb-share-access",
-  "reverse-proxy-path",
-  "packet-triage-library"
-];
+export const rowLabs = ["packet-triage-library", "smb-share-access", "network-inventory-drift"];
 
 export function getCopy(slug: string): CaseCopy {
   const copy = caseCopy[slug];

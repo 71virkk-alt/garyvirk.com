@@ -186,12 +186,12 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The DNS-only scenario kept direct TCP available while name resolution failed. The wrong-static-network scenario changed the address and route together and removed the usable path. Each correction produced a separate healthy retest.",
     limitation:
-      "This is a controlled Windows lab. It does not cover production execution, automatic remediation, or a native adapter-down recovery.",
+      "I ran this on one Windows 11 lab machine. It does not cover a production network, automatic repair, or a network adapter that is actually down.",
     claims: [
       {
         id: "win-dns-01",
         publicWording:
-          "During the DNS test, the service still answered on TCP 8443 by IP, while the hostname returned no record.",
+          "With the wrong DNS server, the service still answered on TCP 8443 by address, but its name returned nothing.",
         evidenceRefs: ["win-dns-fault", "win-dns-retest"],
         limitation: "The test covers one controlled DNS-server fault.",
         verification: "verified"
@@ -199,7 +199,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "win-path-01",
         publicWording:
-          "With the test adapter on the wrong subnet, gateway, DNS, and direct TCP checks failed together.",
+          "With the adapter on the wrong subnet, the gateway, DNS, and direct TCP checks all failed together.",
         evidenceRefs: ["win-path-fault", "win-rollback"],
         limitation: "The test covers one controlled static-address fault.",
         verification: "verified"
@@ -211,7 +211,7 @@ export const projects: PortfolioProject[] = [
         title: "DNS fault",
         kind: "command",
         caption:
-          "The service port was reachable by IP while the lab hostname returned no answer. That separated DNS from the underlying TCP path.",
+          "The port answered by address and the name returned nothing. The connection was fine and DNS was the problem.",
         claimIds: ["win-dns-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -223,10 +223,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "win-dns-retest",
-        title: "DNS correction and retest",
+        title: "After restoring DNS",
         kind: "result",
         caption:
-          "After the DNS server was restored, the same hostname returned the expected documentation address and the full assessment returned Healthy.",
+          "With the right DNS server back, the name resolves and the full check comes back Healthy.",
         claimIds: ["win-dns-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -238,10 +238,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "win-path-fault",
-        title: "Wrong static network",
+        title: "Wrong static address",
         kind: "command",
         caption:
-          "The endpoint moved to a different documentation subnet. Gateway, DNS, and direct TCP checks then failed together.",
+          "The laptop was moved to a different subnet. The gateway, DNS, and the direct test all failed at once.",
         claimIds: ["win-path-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -253,10 +253,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "win-rollback",
-        title: "Fresh-session rollback",
+        title: "Retest in a new session",
         kind: "record",
         caption:
-          "A new disposable session started without either inserted fault and returned a healthy assessment.",
+          "A new session started without either fault and passed the full check.",
         claimIds: ["win-path-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -268,10 +268,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "win-ticket",
-        title: "Synthetic support record",
+        title: "Example ticket",
         kind: "record",
         caption:
-          "This concise handoff is based on the controlled lab. It is not an employer or customer ticket.",
+          "The same fault written up as a ticket. It describes the lab, not a real customer or employer.",
         claimIds: ["win-dns-01", "win-path-01"],
         privacyClass: "public-sanitized",
         origin: "derived",
@@ -303,21 +303,21 @@ export const projects: PortfolioProject[] = [
         {
           id: "dns-fault",
           label: "DNS fault",
-          summary: "The route and direct service test pass, but the hostname returns no record.",
+          summary: "The route and the direct test pass, but the name returns nothing.",
           artifactIds: ["win-dns-fault"],
           nodeStates: { adapter: "normal", route: "normal", dns: "failed", tcp: "normal" }
         },
         {
           id: "wrong-network",
           label: "Wrong network",
-          summary: "The changed address removes the usable route, so DNS and direct TCP fail with it.",
+          summary: "The wrong address leaves no usable route, so DNS and the direct test fail too.",
           artifactIds: ["win-path-fault"],
           nodeStates: { adapter: "changed", route: "failed", dns: "failed", tcp: "failed" }
         },
         {
           id: "retest",
           label: "After the fix",
-          summary: "A fresh session starts on the expected network and all four checks pass.",
+          summary: "A new session starts on the right network and all four checks pass.",
           artifactIds: ["win-dns-retest", "win-rollback"],
           nodeStates: { adapter: "normal", route: "normal", dns: "normal", tcp: "normal" }
         }
@@ -358,12 +358,12 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The inserted deny blocked user HTTPS. Removing it restored the intended path while guest-to-admin traffic remained blocked.",
     limitation:
-      "Batfish covers the complete policy model. Packet Tracer corroborates representative flows on an adapted router-on-a-stick topology. Automated checks passed, but the project was not reviewed by an external network engineer.",
+      "Batfish checked the full set of rules. Packet Tracer tested a sample of the same traffic on an adapted router-on-a-stick version of the network. No outside network engineer has reviewed it.",
     claims: [
       {
         id: "acl-change-01",
         publicWording:
-          "An earlier deny rule blocked user HTTPS traffic to the server. Removing that rule restored the intended path.",
+          "An extra deny rule blocked user HTTPS to the server. Removing it brought access back.",
         evidenceRefs: ["acl-topology", "acl-failure", "acl-correction"],
         limitation: "The manual simulator check covers the declared HTTPS path.",
         verification: "verified"
@@ -371,7 +371,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "acl-boundary-01",
         publicWording:
-          "After the rollback check, guest traffic to the admin network was still blocked.",
+          "After the rollback, guests still could not reach the admin network.",
         evidenceRefs: ["acl-rollback"],
         limitation: "This is Packet Tracer corroboration, not physical Cisco hardware execution.",
         verification: "verified"
@@ -380,10 +380,10 @@ export const projects: PortfolioProject[] = [
     evidence: [
       {
         id: "acl-topology",
-        title: "Four-zone topology",
+        title: "The lab network",
         kind: "diagram",
         caption:
-          "Users, admin, servers, and guests share the same addressing and policy intent across the model and simulator.",
+          "Users, admin, servers, and guests. Batfish and Packet Tracer use the same addresses and are meant to apply the same rules.",
         claimIds: ["acl-change-01"],
         privacyClass: "public-sanitized",
         role: "derived-visual",
@@ -427,10 +427,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "acl-rollback",
-        title: "Rollback boundary check",
+        title: "Rollback check",
         kind: "result",
         caption:
-          "After a fresh baseline run, the required server path returned while guest-to-admin traffic remained denied.",
+          "The lab was reset and run again. Users reached the server and guests were still blocked from admin.",
         claimIds: ["acl-boundary-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -442,10 +442,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "acl-public-package",
-        title: "Public evidence index",
+        title: "File list",
         kind: "record",
         caption:
-          "The manifest records the size and SHA-256 value of 19 published model, result, provenance, topology, and screenshot files.",
+          "The 19 published files, with the size and SHA-256 checksum of each.",
         claimIds: ["acl-change-01", "acl-boundary-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -457,10 +457,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "acl-baseline-screen",
-        title: "Baseline HTTPS path",
+        title: "Before the fault",
         kind: "diagram",
         caption:
-          "Packet Tracer returned the application page before the test deny was added.",
+          "The server page loads in Packet Tracer before the extra deny is added.",
         claimIds: ["acl-change-01"],
         privacyClass: "public-sanitized",
         role: "execution-proof",
@@ -475,10 +475,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "acl-timeout-screen",
-        title: "Inserted fault",
+        title: "With the fault",
         kind: "diagram",
         caption:
-          "The same workstation request timed out after the earlier HTTPS deny was inserted.",
+          "The same PC times out once the extra deny is in place.",
         claimIds: ["acl-change-01"],
         privacyClass: "public-sanitized",
         role: "execution-proof",
@@ -493,10 +493,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "acl-deny-counter-screen",
-        title: "Deny counter",
+        title: "The deny counter",
         kind: "diagram",
         caption:
-          "The inserted sequence recorded 12 matches, tying the timeout to that ACL entry.",
+          "The extra deny counted 12 matches, which ties the timeout to that one line.",
         claimIds: ["acl-change-01"],
         privacyClass: "public-sanitized",
         role: "execution-proof",
@@ -511,10 +511,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "acl-corrected-screen",
-        title: "Corrected HTTPS path",
+        title: "After the fix",
         kind: "diagram",
         caption:
-          "After sequence 5 was removed, the workstation loaded the same application page again.",
+          "With sequence 5 removed, the same PC loads the page again.",
         claimIds: ["acl-change-01"],
         privacyClass: "public-sanitized",
         role: "execution-proof",
@@ -529,10 +529,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "acl-permit-counter-screen",
-        title: "Permit counter",
+        title: "The permit counter",
         kind: "diagram",
         caption:
-          "The intended permit recorded six matches after the correction.",
+          "The permit that should handle this traffic counted six matches after the fix.",
         claimIds: ["acl-change-01"],
         privacyClass: "public-sanitized",
         role: "execution-proof",
@@ -547,10 +547,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "acl-guest-boundary-screen",
-        title: "Blocked path stayed blocked",
+        title: "Guests still blocked",
         kind: "diagram",
         caption:
-          "The rollback check still denied the guest-to-admin test, keeping the change inside its intended scope.",
+          "After the rollback, the guest PC still cannot reach the admin network.",
         claimIds: ["acl-boundary-01"],
         privacyClass: "public-sanitized",
         role: "execution-proof",
@@ -577,29 +577,29 @@ export const projects: PortfolioProject[] = [
       depth: "layered",
       nodes: [
         { id: "users", label: "Users", detail: "10.20.10.0/24" },
-        { id: "acl", label: "USERS_IN", detail: "Inbound policy" },
+        { id: "acl", label: "USERS_IN", detail: "Rules for user traffic" },
         { id: "server", label: "HTTPS server", detail: "10.20.30.80:443" },
-        { id: "guest", label: "Guest boundary", detail: "Admin remains blocked" }
+        { id: "guest", label: "Guests", detail: "Blocked from admin" }
       ],
       states: [
         {
           id: "baseline",
           label: "Before the fault",
-          summary: "User HTTPS reaches the server and the guest boundary remains closed.",
+          summary: "Users reach the server over HTTPS, and guests stay out of the admin network.",
           artifactIds: ["acl-baseline-screen"],
           nodeStates: { users: "normal", acl: "normal", server: "normal", guest: "normal" }
         },
         {
           id: "inserted-fault",
           label: "With the fault",
-          summary: "The earlier deny matches the user request before the intended permit.",
+          summary: "The extra deny matches the request before the permit is read.",
           artifactIds: ["acl-timeout-screen", "acl-deny-counter-screen"],
           nodeStates: { users: "normal", acl: "failed", server: "failed", guest: "normal" }
         },
         {
           id: "correction",
           label: "After the fix",
-          summary: "Removing sequence 5 restores HTTPS without changing the guest boundary.",
+          summary: "Removing sequence 5 brings HTTPS back. Guests stay blocked.",
           artifactIds: ["acl-corrected-screen", "acl-permit-counter-screen", "acl-guest-boundary-screen"],
           nodeStates: { users: "normal", acl: "changed", server: "normal", guest: "normal" }
         }
@@ -640,12 +640,12 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The captured exchanges separated an absent response, a completed lease with incorrect options, and a transaction with two responding servers. A clean repeat restored one expected offer with the reviewed router and DNS values.",
     limitation:
-      "This is an isolated Linux service and client lab. Public downloads are sanitized analyzer records derived from private captures. It does not cover Windows client behavior, relay testing, or production DHCP administration.",
+      "I ran this with an isolated Linux server and client. The downloads are sanitized reports made from private captures. It does not cover Windows clients, DHCP relay, or running DHCP in production.",
     claims: [
       {
         id: "dhcp-01",
         publicWording:
-          "The captures show three distinct conditions: no offer returned, incorrect router and DNS options, and two servers answering one transaction.",
+          "The captures show three different faults: no offer, the wrong router and DNS settings, and two servers answering one request.",
         evidenceRefs: [
           "dhcp-flow",
           "dhcp-no-offer",
@@ -661,10 +661,10 @@ export const projects: PortfolioProject[] = [
     evidence: [
       {
         id: "dhcp-flow",
-        title: "Baseline analyzer report",
+        title: "A normal exchange",
         kind: "record",
         caption:
-          "A sanitized report derived from the private baseline capture records a complete four-message exchange and the expected router and DNS values.",
+          "All four messages are there, with the expected router and DNS.",
         claimIds: ["dhcp-01"],
         privacyClass: "public-sanitized",
         role: "execution-proof",
@@ -678,10 +678,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "dhcp-no-offer",
-        title: "No-offer analyzer report",
+        title: "No offer",
         kind: "result",
         caption:
-          "The client Discover is present, the capture closes after the response window, and no Offer is recorded.",
+          "The client asked, the capture ran past the time a reply should take, and no offer came.",
         claimIds: ["dhcp-01"],
         privacyClass: "public-sanitized",
         role: "execution-proof",
@@ -695,10 +695,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "dhcp-wrong-options",
-        title: "Incorrect-options analyzer report",
+        title: "Wrong options",
         kind: "result",
         caption:
-          "The lease completes, but the Offer and Acknowledgment contain router and DNS values that differ from the declared lab baseline.",
+          "The client got a lease, but the router and DNS values were not the ones this lab should hand out.",
         claimIds: ["dhcp-01"],
         privacyClass: "public-sanitized",
         role: "execution-proof",
@@ -712,10 +712,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "dhcp-faults",
-        title: "Competing-server analyzer report",
+        title: "Two servers",
         kind: "result",
         caption:
-          "Two server identifiers answer the same transaction. The client selects the expected server while the second offer carries different router and DNS values.",
+          "Two servers answered one request. The client picked the right one, but the other was offering a different router and DNS.",
         claimIds: ["dhcp-01"],
         privacyClass: "public-sanitized",
         role: "execution-proof",
@@ -729,10 +729,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "dhcp-retest",
-        title: "Clean repeat analyzer report",
+        title: "Clean retest",
         kind: "record",
         caption:
-          "A separate captured exchange returns one selected server, a complete four-message sequence, and the expected router and DNS values.",
+          "A separate capture with one server, all four messages, and the right router and DNS.",
         claimIds: ["dhcp-01"],
         privacyClass: "public-sanitized",
         role: "execution-proof",
@@ -760,28 +760,28 @@ export const projects: PortfolioProject[] = [
         {
           id: "healthy",
           label: "Before the fault",
-          summary: "One server completes the four-message exchange with the reviewed router and DNS values.",
+          summary: "One server completes all four messages with the right router and DNS.",
           artifactIds: ["dhcp-flow", "dhcp-retest"],
           nodeStates: { discover: "normal", offer: "normal", request: "normal", ack: "normal" }
         },
         {
           id: "no-offer",
           label: "No offer",
-          summary: "The Discover leaves the client, but no server Offer returns.",
+          summary: "The client asks, and no server answers.",
           artifactIds: ["dhcp-no-offer"],
           nodeStates: { discover: "normal", offer: "failed", request: "unknown", ack: "unknown" }
         },
         {
           id: "wrong-options",
           label: "Wrong options",
-          summary: "The exchange completes, but the router and DNS fields differ from the expected service state.",
+          summary: "All four messages go through, but the router and DNS values are wrong.",
           artifactIds: ["dhcp-wrong-options"],
           nodeStates: { discover: "normal", offer: "changed", request: "normal", ack: "changed" }
         },
         {
           id: "two-servers",
           label: "Two servers",
-          summary: "Two Offers answer one transaction, identifying a competing service rather than a silent server.",
+          summary: "Two offers answer one request, so a second DHCP server is on the network.",
           artifactIds: ["dhcp-faults"],
           nodeStates: { discover: "normal", offer: "changed", request: "changed", ack: "unknown" }
         }
@@ -822,12 +822,12 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The packet fields distinguish name-resolution failure, a refused TCP connection, duplicate-IP ownership, and path-MTU failure. Each case includes a separate post-change capture.",
     limitation:
-      "These are controlled packet cases in an isolated ARM64 lab. Public downloads are sanitized validation records derived from private captures. They do not cover production monitoring or broad incident response.",
+      "Each case ran in an isolated ARM64 lab. The downloads are sanitized results made from private captures. They do not cover live monitoring or wider incident response.",
     claims: [
       {
         id: "packet-notes-01",
         publicWording:
-          "Each case links the user’s symptom to the relevant packet fields and a new capture taken after the change.",
+          "Each case ties what the user saw to the packet fields that explain it, then checks a new capture taken after the change.",
         evidenceRefs: ["packet-dns", "packet-tcp", "packet-arp", "packet-mtu"],
         limitation:
           "The cases use owned lab endpoints and documentation addresses; raw packet captures remain private.",
@@ -926,30 +926,30 @@ export const projects: PortfolioProject[] = [
         title: "DNS name failure",
         symptom: "The service could not be opened by name.",
         evidence: "The DNS response returned NXDOMAIN for the requested record.",
-        result: "The post-change capture returned the expected A record.",
-        limitation: "This note does not identify why the DNS record was wrong."
+        result: "A new capture returned the expected A record.",
+        limitation: "Why the DNS record was wrong in the first place."
       },
       {
         title: "TCP reset",
         symptom: "The client reached the host, but the TCP connection was refused immediately.",
-        evidence: "The service address returned a TCP reset in response to the connection attempt.",
+        evidence: "The server answered the connection attempt with a TCP reset.",
         result:
-          "After the listener started, the separate post-change capture completed the handshake and carried the test payload.",
-        limitation: "The capture proves transport behavior, not the application configuration change."
+          "Once the service was listening, a new capture showed a full handshake and the test data going through.",
+        limitation: "What was changed in the application’s settings."
       },
       {
         title: "Duplicate-IP ARP",
-        symptom: "Connectivity changed between two devices using the same address.",
-        evidence: "ARP replies associated one IPv4 address with two different MAC addresses.",
-        result: "The post-change capture showed one remaining owner.",
-        limitation: "The case uses synthetic devices and does not claim switch-level remediation."
+        symptom: "The connection switched between two devices using the same address.",
+        evidence: "ARP replies gave two different MAC addresses for one IPv4 address.",
+        result: "A new capture showed only one device with that address.",
+        limitation: "Any change on a switch. The devices are made up for the lab."
       },
       {
         title: "Path MTU",
-        symptom: "Small traffic worked while a larger payload failed.",
-        evidence: "ICMP type 3, code 4 reported that fragmentation was needed for the path.",
-        result: "The post-change capture delivered the same test payload without that response.",
-        limitation: "The capture identifies the path symptom, not every possible MTU cause."
+        symptom: "Small packets got through and a larger one failed.",
+        evidence: "ICMP type 3, code 4 said the packet was too big for the path and needed fragmenting.",
+        result: "A new capture delivered the same test data without that message.",
+        limitation: "Every possible cause of an MTU problem. This is one of them."
       }
     ]
   },
@@ -1094,8 +1094,8 @@ export const projects: PortfolioProject[] = [
       "The records below explain the support path. They are examples, not screenshots or output from a managed Mac.",
     matrixHeadings: {
       check: "Checkpoint",
-      failure: "Evidence to collect",
-      corrected: "Boundary"
+      failure: "What to collect",
+      corrected: "Limit"
     },
     approach: [
       "Confirm who owns the Mac and which enrollment method should apply. Personal enrollment, Automated Device Enrollment, and direct enrollment have different prerequisites.",
@@ -1106,7 +1106,7 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The note identifies the next safe check and makes the handoff boundary explicit.",
     limitation:
-      "This guide is based on the sources below. It does not cover live Mac enrollment, tenant administration, or device recovery.",
+      "This guide comes from the sources below. It does not cover enrolling a live Mac, managing the tenant, or recovering a device.",
     claims: [
       {
         id: "mac-note-01",
@@ -1143,7 +1143,7 @@ export const projects: PortfolioProject[] = [
         title: "Support worksheet",
         kind: "record",
         caption:
-          "Illustrative checks to record before removing a profile or changing encryption. This is not captured device output.",
+          "What to write down before removing a profile or changing encryption. This is an example, not output from a Mac.",
         claimIds: ["mac-note-01"],
         privacyClass: "public-sanitized",
         role: "deterministic-illustration",
@@ -1159,10 +1159,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "mac-boundary",
-        title: "Escalation boundary",
+        title: "When to stop and ask",
         kind: "record",
         caption:
-          "Stop before actions that can remove management, expose a recovery key, or risk the user's data.",
+          "Stop before anything that can remove management, show a recovery key, or put the user’s data at risk.",
         claimIds: ["mac-note-01"],
         privacyClass: "public-sanitized",
         role: "deterministic-illustration",
@@ -1179,8 +1179,8 @@ export const projects: PortfolioProject[] = [
     matrix: [
       { check: "Ownership", failure: "Personal or organization-owned", corrected: "Use the approved enrollment path" },
       { check: "MDM registration", failure: "Profile and Company Portal state", corrected: "Tenant or APNs owner if incomplete" },
-      { check: "FileVault", failure: "Encryption and unlock-user state", corrected: "Do not change without recovery plan" },
-      { check: "Recovery key", failure: "Escrow confirmation only", corrected: "Never publish or expose the key" }
+      { check: "FileVault", failure: "Encryption and unlock-user state", corrected: "Do not change it without a recovery plan" },
+      { check: "Recovery key", failure: "Confirm that it is stored", corrected: "Never show or share the key" }
     ],
     sources: [
       {
@@ -1231,7 +1231,7 @@ export const projects: PortfolioProject[] = [
     matrixHeadings: {
       check: "Checkpoint",
       failure: "What to record",
-      corrected: "Next boundary"
+      corrected: "Next step"
     },
     approach: [
       "Record the exact symptom before changing anything: no power, no POST, no bootable device, BitLocker recovery, or a Windows startup failure.",
@@ -1243,7 +1243,7 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The note separates hardware service, approved recovery-key handling, and Windows startup recovery into different paths.",
     limitation:
-      "This guide is based on the sources below. It is not a record of a failed part, recovered data, a replaced drive, or a repaired laptop.",
+      "This guide comes from the sources below. It is not a record of a failed part, recovered data, a replaced drive, or a repaired laptop.",
     claims: [
       {
         id: "hardware-note-01",
@@ -1262,7 +1262,7 @@ export const projects: PortfolioProject[] = [
     evidence: [
       {
         id: "hardware-tree",
-        title: "POST-to-Windows fault tree",
+        title: "From power-on to Windows",
         kind: "record",
         caption:
           "What to record at each point where startup can stop.",
@@ -1274,17 +1274,17 @@ export const projects: PortfolioProject[] = [
           { label: "Storage detection", value: "Confirm whether firmware sees the drive" },
           { label: "Preboot diagnostics", value: "Record result, error code, and validation code" },
           { label: "BitLocker", value: "Confirm the approved recovery-key path" },
-          { label: "Windows recovery", value: "Proceed only after hardware and data boundaries are clear" }
+          { label: "Windows recovery", value: "Continue only when the hardware and data risks are clear" }
         ],
         excerpt:
           "[fault tree]\nPower → POST → drive detected → diagnostics\n                         ↓ pass\n                 BitLocker state → Windows RE"
       },
       {
         id: "hardware-ticket",
-        title: "Synthetic support record",
+        title: "Example handoff",
         kind: "record",
         caption:
-          "An illustrative handoff format. It is not an employer ticket or a record from a repaired laptop.",
+          "What to pass to the next team. This is an example, not an employer ticket or a record from a repaired laptop.",
         claimIds: ["hardware-note-01"],
         privacyClass: "public-sanitized",
         role: "deterministic-illustration",
@@ -1293,7 +1293,7 @@ export const projects: PortfolioProject[] = [
           { label: "Firmware drive", value: "Detected or not detected" },
           { label: "Diagnostics", value: "Result and code, with no service tag" },
           { label: "BitLocker", value: "Recovery state only" },
-          { label: "Data boundary", value: "Risk and approval recorded" },
+          { label: "Data risk", value: "Risk and approval recorded" },
           { label: "Next owner", value: "Hardware, identity, or Windows support" }
         ],
         excerpt:
@@ -1301,27 +1301,27 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "hardware-boundary",
-        title: "Data-risk boundary",
+        title: "Before touching the data",
         kind: "record",
         caption:
-          "Actions that can destroy evidence or data remain outside the note until authorization and recovery information are confirmed.",
+          "Steps that can destroy data wait until they are approved and the recovery information is confirmed.",
         claimIds: ["hardware-note-01"],
         privacyClass: "public-sanitized",
         role: "deterministic-illustration",
         items: [
           { label: "Initialize or erase", value: "Stop until ownership and backup state are known" },
           { label: "Reset or reimage", value: "Stop until the recovery-key path is confirmed" },
-          { label: "Replace the drive", value: "Preserve evidence and follow the authorized repair path" }
+          { label: "Replace the drive", value: "Keep the old drive’s details and follow the approved repair path" }
         ],
         excerpt:
           "Do not initialize, reset, reimage, replace, or erase\nuntil ownership, recovery-key access, backup state,\nand the authorized repair path are known."
       }
     ],
     matrix: [
-      { check: "Power and POST", failure: "LED, beep, screen, and exact message", corrected: "Hardware path if POST fails" },
-      { check: "Storage detection", failure: "Firmware sees drive or does not", corrected: "Preserve data-risk boundary" },
+      { check: "Power and POST", failure: "LED, beep, screen, and exact message", corrected: "Hardware service if POST fails" },
+      { check: "Storage detection", failure: "Firmware sees drive or does not", corrected: "Protect the data before going further" },
       { check: "Preboot diagnostics", failure: "Result, error, validation code", corrected: "Hardware service if fault is reported" },
-      { check: "BitLocker and WinRE", failure: "Recovery state and key availability", corrected: "Approved recovery before repair" }
+      { check: "BitLocker and WinRE", failure: "Recovery state and key availability", corrected: "Approved recovery first, then repair" }
     ],
     sources: [
       {
@@ -1378,7 +1378,7 @@ export const projects: PortfolioProject[] = [
       "The records below are worksheets based on cited Windows commands and troubleshooting guidance. They are not captures from a corporate wireless network.",
     matrixHeadings: {
       check: "Layer",
-      failure: "Client evidence",
+      failure: "What to collect",
       corrected: "Likely owner"
     },
     approach: [
@@ -1390,7 +1390,7 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The note narrows a wireless ticket to the endpoint, authentication path, or network path and defines the evidence for the next owner.",
     limitation:
-      "This guide is based on the sources below. It does not cover access-point, controller, certificate-authority, NPS, or RADIUS administration.",
+      "This guide comes from the sources below. It does not cover managing access points, controllers, certificate authorities, NPS, or RADIUS.",
     claims: [
       {
         id: "wifi-note-01",
@@ -1435,7 +1435,7 @@ export const projects: PortfolioProject[] = [
         title: "Command worksheet",
         kind: "command",
         caption:
-          "Commands to collect client state. The fields shown are prompts, not invented terminal results.",
+          "Commands that collect the laptop’s side of the story. Fill in the parts in angle brackets.",
         claimIds: ["wifi-note-01"],
         privacyClass: "public-sanitized",
         role: "deterministic-illustration",
@@ -1447,7 +1447,7 @@ export const projects: PortfolioProject[] = [
         title: "Handoff record",
         kind: "record",
         caption:
-          "An illustrative ticket structure separating endpoint, identity, and network ownership.",
+          "An example ticket layout that shows which team should pick it up next.",
         claimIds: ["wifi-note-01"],
         privacyClass: "public-sanitized",
         role: "deterministic-illustration",
@@ -1551,12 +1551,12 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The inserted state produced four expected finding types. Correction, rollback, and the repeat each returned zero findings.",
     limitation:
-      "This is an isolated container network with explicit owned targets. It does not cover real-time monitoring, 802.1Q behavior, or an enterprise deployment.",
+      "This is a small container network, and only the listed addresses were scanned. It does not cover live monitoring, 802.1Q VLANs, or a company network.",
     claims: [
       {
         id: "inventory-drift-01",
         publicWording:
-          "The inserted state reported a changed address, a missing device, a new device, and an uncertain observation.",
+          "The scan found a changed address, a missing device, a new device, and one result it could not be sure about.",
         evidenceRefs: ["inventory-failure-map", "inventory-evaluation"],
         limitation: "The finding types apply only to the declared lab inventory.",
         verification: "verified"
@@ -1564,7 +1564,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "inventory-retest-01",
         publicWording:
-          "Correction, rollback, and the final repeat each returned zero findings.",
+          "After the fix, the rollback, and one more repeat, the scan matched the list with zero differences.",
         evidenceRefs: ["inventory-correction-map", "inventory-evaluation"],
         limitation: "The retests use the same isolated target list and expected inventory.",
         verification: "verified"
@@ -1573,10 +1573,10 @@ export const projects: PortfolioProject[] = [
     evidence: [
       {
         id: "inventory-baseline-map",
-        title: "Expected state",
+        title: "Before any change",
         kind: "diagram",
         caption:
-          "The baseline topology shows the four declared devices before a difference is introduced.",
+          "The four devices on the list, all found where they should be.",
         claimIds: ["inventory-drift-01"],
         privacyClass: "public-sanitized",
         role: "derived-visual",
@@ -1586,14 +1586,14 @@ export const projects: PortfolioProject[] = [
         width: 900,
         height: 398,
         download: "/work-assets/evidence/network-inventory-v5/baseline/drift.json",
-        alt: "Baseline network inventory with four expected devices"
+        alt: "The original diagram of four expected devices with no differences"
       },
       {
         id: "inventory-failure-map",
-        title: "Observed differences",
+        title: "What the scan found",
         kind: "diagram",
         caption:
-          "The failure topology visualizes the changed, missing, new, and uncertain observations reported by the comparison.",
+          "The workstation moved, the printer did not answer, and a device that is not on the list did. Its identity is marked uncertain.",
         claimIds: ["inventory-drift-01"],
         privacyClass: "public-sanitized",
         role: "derived-visual",
@@ -1608,10 +1608,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "inventory-correction-map",
-        title: "Correction and retest",
+        title: "After the fix",
         kind: "diagram",
         caption:
-          "The correction topology returns to the declared inventory, and the result JSON reports zero findings.",
+          "All four devices are back at their listed addresses, with zero differences.",
         claimIds: ["inventory-retest-01"],
         privacyClass: "public-sanitized",
         role: "derived-visual",
@@ -1626,10 +1626,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "inventory-evaluation",
-        title: "State evaluation",
+        title: "Results for every run",
         kind: "result",
         caption:
-          "The run evaluator records four finding types in the inserted state and zero in correction, rollback, and repeat.",
+          "Four differences with the changes in place, then zero after the fix, the rollback, and the repeat.",
         claimIds: ["inventory-drift-01", "inventory-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1641,10 +1641,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "inventory-package",
-        title: "Public evidence package",
+        title: "File list",
         kind: "record",
         caption:
-          "The checksum list covers the published JSON, Nmap XML, topology files, environment record, and test result.",
+          "Checksums for the published scan results, diagrams, environment record, and test output.",
         claimIds: ["inventory-drift-01", "inventory-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1661,31 +1661,31 @@ export const projects: PortfolioProject[] = [
         "Only the four inserted differences change between the baseline and failure views.",
       depth: "layered",
       nodes: [
-        { id: "router", label: "Edge router", detail: "Expected" },
-        { id: "workstation", label: "Workstation", detail: "Address check" },
-        { id: "backup", label: "Backup NAS", detail: "Presence check" },
-        { id: "printer", label: "Printer", detail: "Observation confidence" },
-        { id: "new-device", label: "New device", detail: "Unexpected target" }
+        { id: "router", label: "Edge router", detail: "Listed at .1" },
+        { id: "workstation", label: "Workstation", detail: "Listed at .20" },
+        { id: "backup", label: "Backup NAS", detail: "Listed at .30" },
+        { id: "printer", label: "Printer", detail: "Listed at .50" },
+        { id: "new-device", label: "New device", detail: "Not on the list" }
       ],
       states: [
         {
           id: "baseline",
           label: "Before the fault",
-          summary: "All declared targets are present and no additional target is observed.",
+          summary: "All four listed devices answer, and nothing else does.",
           artifactIds: ["inventory-baseline-map"],
           nodeStates: { router: "normal", workstation: "normal", backup: "normal", printer: "normal", "new-device": "unknown" }
         },
         {
           id: "differences",
-          label: "Inserted differences",
-          summary: "One address changes, one device disappears, one new device appears, and one observation remains uncertain.",
+          label: "With the changes",
+          summary: "The workstation moved, the printer is missing, and a device that is not on the list answered. Its identity is uncertain.",
           artifactIds: ["inventory-failure-map", "inventory-evaluation"],
-          nodeStates: { router: "normal", workstation: "changed", backup: "failed", printer: "unknown", "new-device": "changed" }
+          nodeStates: { router: "normal", workstation: "changed", backup: "normal", printer: "failed", "new-device": "changed" }
         },
         {
           id: "retest",
           label: "After the fix",
-          summary: "The declared devices and addresses return, and the comparison reports zero findings.",
+          summary: "All four devices are back, and the comparison finds zero differences.",
           artifactIds: ["inventory-correction-map", "inventory-evaluation"],
           nodeStates: { router: "normal", workstation: "normal", backup: "normal", printer: "normal", "new-device": "unknown" }
         }
@@ -1729,12 +1729,12 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The hostname test and issuer-trust test both failed with curl exit 60 for different reasons. The corrected service returned HTTP 200 with certificate verification result 0.",
     limitation:
-      "This is a short-lived loopback lab. It does not test public certificate issuance, browser policy, OCSP, load balancers, or production renewal.",
+      "This is a short-lived lab on one computer. It does not cover public certificates, browser rules, OCSP, load balancers, or renewing certificates in production.",
     claims: [
       {
         id: "tls-faults-01",
         publicWording:
-          "The trusted wrong-host certificate failed hostname verification, while the expected certificate failed when its issuer was not trusted.",
+          "The certificate for the wrong name failed the hostname check, even with a trusted issuer. The right certificate failed when its issuer was not trusted.",
         evidenceRefs: ["tls-hostname-fault", "tls-trust-fault"],
         limitation: "The two states use a private lab authority and one local service.",
         verification: "lab-demonstrated"
@@ -1742,7 +1742,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "tls-retest-01",
         publicWording:
-          "With the expected hostname and trusted issuer, the retest returned HTTP 200 and certificate verification result 0.",
+          "With the right certificate and a trusted issuer, the retest returned HTTP 200 and certificate verification result 0.",
         evidenceRefs: ["tls-certificate-check", "tls-retest"],
         limitation: "The successful result covers one loopback HTTPS endpoint.",
         verification: "lab-demonstrated"
@@ -1751,10 +1751,10 @@ export const projects: PortfolioProject[] = [
     evidence: [
       {
         id: "tls-hostname-fault",
-        title: "Hostname mismatch",
+        title: "Wrong hostname",
         kind: "command",
         caption:
-          "The issuer was trusted, but the certificate did not contain the requested service hostname.",
+          "The client trusted the issuer, but the certificate did not include the name it asked for.",
         claimIds: ["tls-faults-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1769,7 +1769,7 @@ export const projects: PortfolioProject[] = [
         title: "Untrusted issuer",
         kind: "command",
         caption:
-          "The expected hostname was served, but the client did not have the private lab authority.",
+          "The name was right, but the client did not have the lab’s private certificate authority.",
         claimIds: ["tls-faults-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1781,10 +1781,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "tls-certificate-check",
-        title: "Certificate inspection",
+        title: "Checking the certificate",
         kind: "result",
         caption:
-          "OpenSSL reports the expected subject, the lab issuer, TLS 1.3, and a successful verification return code.",
+          "OpenSSL shows the right name, the lab issuer, TLS 1.3, and a successful check.",
         claimIds: ["tls-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1796,10 +1796,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "tls-retest",
-        title: "Separate HTTPS retest",
+        title: "HTTPS retest",
         kind: "result",
         caption:
-          "A new request after correction records the HTTP status, loopback address, and certificate result.",
+          "A new request after the fix returns HTTP 200 and passes the certificate check.",
         claimIds: ["tls-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1811,10 +1811,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "tls-package",
-        title: "Evidence checksums",
+        title: "File list",
         kind: "record",
         caption:
-          "The public package lists the failure outputs, certificate check, retest, and environment record.",
+          "Checksums for both failures, the certificate check, the retest, and the environment record.",
         claimIds: ["tls-faults-01", "tls-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1840,21 +1840,21 @@ export const projects: PortfolioProject[] = [
         {
           id: "wrong-hostname",
           label: "Wrong hostname",
-          summary: "TCP answers and the issuer is trusted, but the requested hostname is absent from the certificate.",
+          summary: "The port answers and the issuer is trusted, but the certificate is for another name.",
           artifactIds: ["tls-hostname-fault"],
           nodeStates: { tcp: "normal", hostname: "failed", issuer: "normal", https: "failed" }
         },
         {
           id: "untrusted-issuer",
           label: "Untrusted issuer",
-          summary: "The hostname matches, but the client cannot build trust to the lab authority.",
+          summary: "The name matches, but the client does not trust the lab issuer.",
           artifactIds: ["tls-trust-fault"],
           nodeStates: { tcp: "normal", hostname: "normal", issuer: "failed", https: "failed" }
         },
         {
           id: "verified",
           label: "After the fix",
-          summary: "Hostname and issuer checks pass, and the service returns HTTP 200.",
+          summary: "Both checks pass and the service returns HTTP 200.",
           artifactIds: ["tls-certificate-check", "tls-retest"],
           nodeStates: { tcp: "normal", hostname: "normal", issuer: "normal", https: "normal" }
         }
@@ -1899,12 +1899,12 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The wrong password returned a logon failure. The valid but unauthorized user reached the SMB service and received access denied. After the group and share change, that user read the test file in two separate sessions. A separate negative test confirmed that a nonexistent account still failed session setup.",
     limitation:
-      "This is one Samba server and a synthetic read-only share. It does not cover Windows Server, DFS, production NTFS, Kerberos, or domain administration.",
+      "This is one Samba server with a made-up, read-only share. It does not cover Windows Server, DFS, production NTFS permissions, Kerberos, or domain administration.",
     claims: [
       {
         id: "smb-faults-01",
         publicWording:
-          "The lab produced distinct logon-failure and access-denied results for the same reachable SMB service.",
+          "The same working server gave two different errors: a logon failure for one user and access denied for the other.",
         evidenceRefs: ["smb-bad-password", "smb-access-denied"],
         limitation: "The identities and share exist only inside the isolated lab.",
         verification: "lab-demonstrated"
@@ -1912,7 +1912,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "smb-retest-01",
         publicWording:
-          "After the share and group change, the previously denied user read the test file in a separate retest, while an unknown user still failed session setup.",
+          "After the share and group change, the user who was denied read the test file in a new session. An unknown user was still refused.",
         evidenceRefs: ["smb-config", "smb-correction", "smb-retest", "smb-negative-boundary"],
         limitation: "The retest proves read access to one controlled file.",
         verification: "lab-demonstrated"
@@ -1921,10 +1921,10 @@ export const projects: PortfolioProject[] = [
     evidence: [
       {
         id: "smb-bad-password",
-        title: "Credential failure",
+        title: "Wrong password",
         kind: "command",
         caption:
-          "The allowed account reaches SMB but fails session setup when the password is wrong.",
+          "The allowed user reaches the server, but the wrong password stops the sign-in.",
         claimIds: ["smb-faults-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1935,10 +1935,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "smb-access-denied",
-        title: "Authorization failure",
+        title: "No access to the share",
         kind: "command",
         caption:
-          "The second account authenticates but cannot connect to the support share.",
+          "The second user signs in, then is refused at the share.",
         claimIds: ["smb-faults-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1949,10 +1949,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "smb-config",
-        title: "Corrected access boundary",
+        title: "The corrected share",
         kind: "record",
         caption:
-          "The share now names both synthetic users, and the second account belongs to the filesystem owner group.",
+          "Both test users are now on the share, and the second one is in the group that owns the folder.",
         claimIds: ["smb-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1964,10 +1964,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "smb-correction",
-        title: "Read after correction",
+        title: "Opening the file",
         kind: "result",
         caption:
-          "The previously denied account lists the share and reads the controlled test file.",
+          "The user who was refused can now list the share and read the test file.",
         claimIds: ["smb-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1979,10 +1979,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "smb-retest",
-        title: "Separate session retest",
+        title: "Retest in a new session",
         kind: "result",
         caption:
-          "A new SMB client process reads the same 25-byte test file.",
+          "A new client session reads the same 25-byte file.",
         claimIds: ["smb-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -1994,10 +1994,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "smb-package",
-        title: "Evidence checksums",
+        title: "File list",
         kind: "record",
         caption:
-          "The public package covers both failures, the corrected configuration, the file reads, and the environment record.",
+          "Checksums for both failures, the corrected share, the file reads, and the environment record.",
         claimIds: ["smb-faults-01", "smb-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2009,10 +2009,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "smb-negative-boundary",
-        title: "Unknown user remains denied",
+        title: "Unknown user still refused",
         kind: "result",
         caption:
-          "A separate request from a nonexistent account still fails session setup after the intended access change.",
+          "An account that does not exist still cannot sign in after the change.",
         claimIds: ["smb-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2038,21 +2038,21 @@ export const projects: PortfolioProject[] = [
         {
           id: "bad-password",
           label: "Bad password",
-          summary: "The SMB service answers, but session authentication fails.",
+          summary: "The server answers, but the wrong password stops the sign-in.",
           artifactIds: ["smb-bad-password"],
           nodeStates: { service: "normal", auth: "failed", share: "unknown", filesystem: "unknown", file: "unknown" }
         },
         {
           id: "access-denied",
           label: "Access denied",
-          summary: "Authentication succeeds, but the share rejects the valid account before file access.",
+          summary: "The sign-in works, then the share refuses the user before any file opens.",
           artifactIds: ["smb-access-denied"],
           nodeStates: { service: "normal", auth: "normal", share: "failed", filesystem: "failed", file: "failed" }
         },
         {
           id: "retest",
           label: "After the fix",
-          summary: "The intended share and group change allows the file read in a new session.",
+          summary: "The share and group change lets the user read the file in a new session.",
           artifactIds: ["smb-config", "smb-correction", "smb-retest", "smb-negative-boundary"],
           nodeStates: { service: "normal", auth: "normal", share: "changed", filesystem: "changed", file: "normal" }
         }
@@ -2096,12 +2096,12 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The backend returned healthy while the proxy returned 502 and logged connection refused to port 9090. Pointing the proxy to the backend’s actual port 8081 returned HTTP 200 and the expected health response in the correction and separate retest.",
     limitation:
-      "This is one internal Docker network and one HTTP health endpoint. It does not test public DNS, TLS termination, load balancing, authentication, or production service ownership.",
+      "This is one private Docker network and one health check over HTTP. It does not cover public DNS, HTTPS, load balancing, sign-in, or running a live service.",
     claims: [
       {
         id: "proxy-fault-01",
         publicWording:
-          "The backend health endpoint passed directly while the proxy returned 502 and logged a refused connection to port 9090.",
+          "The application passed its health check directly, while the proxy returned 502 and logged a refused connection to port 9090.",
         evidenceRefs: ["proxy-direct", "proxy-fault", "proxy-log"],
         limitation: "The failure covers one inserted upstream-port error.",
         verification: "lab-demonstrated"
@@ -2109,7 +2109,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "proxy-retest-01",
         publicWording:
-          "Changing the upstream port to 8081 returned HTTP 200 and the expected health response in the correction and separate retest.",
+          "Changing the port to 8081 returned HTTP 200 and the expected health reply, twice.",
         evidenceRefs: ["proxy-config", "proxy-correction", "proxy-retest"],
         limitation: "The successful result covers one local health route.",
         verification: "lab-demonstrated"
@@ -2118,10 +2118,10 @@ export const projects: PortfolioProject[] = [
     evidence: [
       {
         id: "proxy-direct",
-        title: "Direct backend check",
+        title: "The application on its own",
         kind: "result",
         caption:
-          "The application responds directly before any proxy change is made.",
+          "The application answers directly before anything on the proxy is changed.",
         claimIds: ["proxy-fault-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2132,10 +2132,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "proxy-fault",
-        title: "Client-facing failure",
+        title: "What the visitor sees",
         kind: "command",
         caption:
-          "The same health request through the proxy returns HTTP 502.",
+          "The same request through the proxy returns HTTP 502.",
         claimIds: ["proxy-fault-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2146,10 +2146,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "proxy-log",
-        title: "Upstream refusal",
+        title: "What the proxy logged",
         kind: "result",
         caption:
-          "The proxy log identifies a refused connection to the configured upstream port 9090.",
+          "The proxy was refused when it tried port 9090.",
         claimIds: ["proxy-fault-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2161,10 +2161,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "proxy-config",
-        title: "One-line correction",
+        title: "The one-line fix",
         kind: "record",
         caption:
-          "The proxy target changes from the closed port 9090 to the backend’s actual port 8081.",
+          "The proxy now points at 8081, the port the application really uses, instead of 9090.",
         claimIds: ["proxy-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2176,10 +2176,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "proxy-correction",
-        title: "Correction result",
+        title: "After the fix",
         kind: "result",
         caption:
-          "The request through the corrected proxy returns the backend health line.",
+          "The request through the proxy now returns the application’s health reply.",
         claimIds: ["proxy-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2191,10 +2191,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "proxy-retest",
-        title: "Separate retest",
+        title: "Second request",
         kind: "result",
         caption:
-          "A second request after correction returns the same expected health response.",
+          "A second request gets the same reply.",
         claimIds: ["proxy-retest-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2220,21 +2220,21 @@ export const projects: PortfolioProject[] = [
         {
           id: "direct",
           label: "Direct check",
-          summary: "The backend answers on port 8081 before the proxy is changed.",
+          summary: "The application answers on port 8081 before the proxy is touched.",
           artifactIds: ["proxy-direct"],
           nodeStates: { client: "normal", proxy: "unknown", upstream: "normal", backend: "normal" }
         },
         {
           id: "proxy-fault",
           label: "Proxy fault",
-          summary: "The proxy answers the client but attempts the closed upstream port 9090.",
+          summary: "The proxy answers the visitor but tries port 9090, which is closed.",
           artifactIds: ["proxy-fault", "proxy-log"],
           nodeStates: { client: "normal", proxy: "normal", upstream: "failed", backend: "normal" }
         },
         {
           id: "retest",
           label: "After the fix",
-          summary: "The proxy targets port 8081 and the health response passes twice.",
+          summary: "The proxy uses port 8081, and the health check passes twice.",
           artifactIds: ["proxy-config", "proxy-correction", "proxy-retest"],
           nodeStates: { client: "normal", proxy: "normal", upstream: "changed", backend: "normal" }
         }
@@ -2279,12 +2279,12 @@ export const projects: PortfolioProject[] = [
     outcome:
       "The wrong key reached the server and was denied. The authorized key was ignored at mode 0644, then worked at mode 0600. Two new sessions read the expected test file through the allowed account, while an unknown account remained denied.",
     limitation:
-      "This is one isolated OpenSSH server using synthetic keys and accounts. It does not cover production bastion access, directory integration, certificate-based SSH, or enterprise key rotation.",
+      "This is one isolated OpenSSH server with test keys and accounts. It does not cover production jump hosts, directory sign-in, SSH certificates, or changing keys across a company.",
     claims: [
       {
         id: "ssh-auth-01",
         publicWording:
-          "Port 22 was reachable while a different valid key was still denied by public-key authentication.",
+          "Port 22 was open, but the server refused a valid key that was not on its list.",
         evidenceRefs: ["ssh-reachable", "ssh-wrong-key"],
         limitation: "The result covers one isolated server and one unapproved lab key.",
         verification: "lab-demonstrated"
@@ -2292,7 +2292,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "ssh-mode-01",
         publicWording:
-          "The client ignored the authorized private key at mode 0644 and used it after the disposable copy was changed to mode 0600.",
+          "The client ignored the right key at mode 0644, then used it once the test copy was set to 0600.",
         evidenceRefs: ["ssh-unsafe-mode", "ssh-mode-correction", "ssh-correction"],
         limitation: "The mode check uses the OpenSSH client inside one Alpine container.",
         verification: "lab-demonstrated"
@@ -2300,7 +2300,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "ssh-boundary-01",
         publicWording:
-          "The allowed account read the test file in two sessions, while an unknown account remained denied.",
+          "The allowed account read the test file in two sessions, and an unknown account was still refused.",
         evidenceRefs: ["ssh-correction", "ssh-retest", "ssh-negative"],
         limitation: "The boundary proves command access to one synthetic account and file.",
         verification: "lab-demonstrated"
@@ -2309,10 +2309,10 @@ export const projects: PortfolioProject[] = [
     evidence: [
       {
         id: "ssh-reachable",
-        title: "SSH service reachable",
+        title: "Port 22 answers",
         kind: "result",
         caption:
-          "The client reaches the server on TCP 22 before any authentication result is interpreted.",
+          "The client reaches the server on TCP 22 before any sign-in is tried.",
         claimIds: ["ssh-auth-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2323,10 +2323,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "ssh-wrong-key",
-        title: "Different key denied",
+        title: "Wrong key refused",
         kind: "command",
         caption:
-          "A valid but unauthorized key reaches session authentication and receives the expected public-key denial.",
+          "The key is valid, but it is not on the server’s list, so the sign-in is refused.",
         claimIds: ["ssh-auth-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2337,10 +2337,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "ssh-unsafe-mode",
-        title: "Authorized key ignored locally",
+        title: "Right key ignored",
         kind: "command",
         caption:
-          "The OpenSSH client refuses to use the authorized key while its private file is readable by group or other users.",
+          "The SSH client will not use the right key while other users on the computer can read the file.",
         claimIds: ["ssh-mode-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2352,10 +2352,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "ssh-mode-correction",
-        title: "Local key-mode correction",
+        title: "Fixing the file mode",
         kind: "record",
         caption:
-          "Only the disposable client copy changes, from mode 0644 to 0600.",
+          "Only the test copy of the key changes, from mode 0644 to 0600.",
         claimIds: ["ssh-mode-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2366,10 +2366,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "ssh-correction",
-        title: "Remote identity and file check",
+        title: "Signed in",
         kind: "result",
         caption:
-          "After the mode correction, the server returns the allowed account, ARM64 architecture, and controlled test line.",
+          "After the change, the server returns the account name, its ARM64 architecture, and the test file.",
         claimIds: ["ssh-mode-01", "ssh-boundary-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2381,10 +2381,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "ssh-retest",
-        title: "New-client retest",
+        title: "Retest from a new client",
         kind: "result",
         caption:
-          "A separate disposable client repeats the account and test-file check.",
+          "A second client signs in and reads the same file.",
         claimIds: ["ssh-boundary-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2396,10 +2396,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "ssh-negative",
-        title: "Unknown account stays denied",
+        title: "Unknown account still refused",
         kind: "result",
         caption:
-          "The corrected key does not open an account that is outside the server’s allowed-user rule.",
+          "The working key does not open an account that the server does not allow.",
         claimIds: ["ssh-boundary-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2410,10 +2410,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "ssh-package",
-        title: "Evidence checksums",
+        title: "File list",
         kind: "record",
         caption:
-          "The checksum list covers service reachability, both failures, the key-mode change, successful sessions, and the account boundary.",
+          "Checksums for the port check, both failures, the file mode change, the working sessions, and the refused account.",
         claimIds: ["ssh-auth-01", "ssh-mode-01", "ssh-boundary-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2433,28 +2433,28 @@ export const projects: PortfolioProject[] = [
         { id: "service", label: "TCP 22", detail: "SSH service" },
         { id: "key-mode", label: "Private-key mode", detail: "Client-side check" },
         { id: "key-match", label: "Authorized key", detail: "Server-side check" },
-        { id: "account", label: "Allowed account", detail: "sshd boundary" },
+        { id: "account", label: "Allowed account", detail: "Server’s user rule" },
         { id: "command", label: "Remote command", detail: "Identity and file" }
       ],
       states: [
         {
           id: "wrong-key",
           label: "Different key",
-          summary: "TCP 22 answers, but the server does not accept the supplied public key.",
+          summary: "Port 22 answers, but the server does not accept this key.",
           artifactIds: ["ssh-reachable", "ssh-wrong-key"],
           nodeStates: { service: "normal", "key-mode": "normal", "key-match": "failed", account: "failed", command: "failed" }
         },
         {
           id: "unsafe-mode",
           label: "Unsafe key mode",
-          summary: "The client refuses to use the authorized private key because mode 0644 exposes it to other users.",
+          summary: "The client will not use the right key, because mode 0644 lets other users read it.",
           artifactIds: ["ssh-unsafe-mode", "ssh-mode-correction"],
           nodeStates: { service: "normal", "key-mode": "failed", "key-match": "unknown", account: "unknown", command: "failed" }
         },
         {
           id: "retest",
           label: "After the fix",
-          summary: "At mode 0600, the allowed account completes the remote checks while an unknown account remains denied.",
+          summary: "At mode 0600 the allowed account signs in, and an unknown account is still refused.",
           artifactIds: ["ssh-mode-correction", "ssh-correction", "ssh-retest", "ssh-negative"],
           nodeStates: { service: "normal", "key-mode": "changed", "key-match": "normal", account: "normal", command: "normal" }
         }
@@ -2503,12 +2503,12 @@ export const projects: PortfolioProject[] = [
     outcome:
       "Release 2.0.0 passed its package checks, failed health with a missing configuration key, and returned to healthy 1.0.0. Corrected 2.0.1 passed during deployment and in a separate process. A later rerun made no activation change. The two named data-file hashes did not change.",
     limitation:
-      "This local macOS lab uses one synthetic application and tar packages. It does not cover Windows installers, Intune, Configuration Manager, MDM, package signing, fleet deployment, production use, or interrupted activation. The data check covers two named files only.",
+      "This ran on one Mac with a made-up application packed as tar files. It does not cover Windows installers, Intune, Configuration Manager, MDM, package signing, rollouts to many computers, production use, or an install that is interrupted. The data check covers two named files only.",
     claims: [
       {
         id: "deployment-rollback-01",
         publicWording:
-          "Release 2.0.0 passed its hash and version checks, failed post-activation health, and restored healthy 1.0.0.",
+          "Version 2.0.0 passed its checksum and version checks, failed its health check, and was replaced by a healthy 1.0.0.",
         evidenceRefs: ["deployment-failure", "deployment-rollback-retest", "deployment-manifest"],
         limitation:
           "The failed release remains staged but inactive, and the test covers one controlled incompatibility.",
@@ -2517,7 +2517,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "deployment-correction-01",
         publicWording:
-          "Corrected release 2.0.1 passed during deployment and in a new shell process; a later rerun reported the endpoint already compliant.",
+          "The corrected 2.0.1 passed when it was installed and again in a new shell. Running the installer again changed nothing.",
         evidenceRefs: [
           "deployment-correction",
           "deployment-separate-retest",
@@ -2530,7 +2530,7 @@ export const projects: PortfolioProject[] = [
       {
         id: "deployment-data-01",
         publicWording:
-          "The configuration and synthetic user-state hashes remained unchanged after failure, correction, and rerun.",
+          "The settings file and the test user data were the same after the failure, the fix, and the rerun.",
         evidenceRefs: ["deployment-data-boundary", "deployment-manifest"],
         limitation: "The check covers two named files outside the managed release directory.",
         verification: "lab-demonstrated"
@@ -2539,10 +2539,10 @@ export const projects: PortfolioProject[] = [
     evidence: [
       {
         id: "deployment-failure",
-        title: "Controlled health failure",
+        title: "The failed release",
         kind: "command",
         caption:
-          "The package hash and declared version match before 2.0.0 activates. Its health check then reports the missing key and the wrapper restores 1.0.0.",
+          "The checksum and version are right, so 2.0.0 goes in. Its health check then reports a missing setting, and 1.0.0 is restored.",
         claimIds: ["deployment-rollback-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2554,10 +2554,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "deployment-rollback-retest",
-        title: "Rollback retest",
+        title: "Back on 1.0.0",
         kind: "result",
         caption:
-          "A separate check reads the active link after the failure and runs the restored 1.0.0 health command.",
+          "A separate check confirms that 1.0.0 is active and healthy again.",
         claimIds: ["deployment-rollback-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2569,10 +2569,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "deployment-correction",
-        title: "Corrected release",
+        title: "The corrected release",
         kind: "result",
         caption:
-          "Release 2.0.1 reads the endpoint’s existing configuration and passes the activation health check.",
+          "Version 2.0.1 reads the settings already on the machine and passes its health check.",
         claimIds: ["deployment-correction-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2584,10 +2584,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "deployment-separate-retest",
-        title: "New-process retest",
+        title: "Retest in a new shell",
         kind: "result",
         caption:
-          "A new shell process reads the active version, configuration, state file, and health result after correction.",
+          "A new shell finds 2.0.1 active and healthy, with its settings and data in place.",
         claimIds: ["deployment-correction-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2599,10 +2599,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "deployment-idempotent",
-        title: "Already-compliant rerun",
+        title: "Running it again",
         kind: "result",
         caption:
-          "The wrapper checks the installed version and health before deciding that no activation change is needed.",
+          "The installer sees that 2.0.1 is already healthy and makes no change.",
         claimIds: ["deployment-correction-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2614,10 +2614,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "deployment-data-boundary",
-        title: "Configuration and user-state check",
+        title: "Settings and data check",
         kind: "record",
         caption:
-          "The configuration and synthetic user-state hashes match before and after the failed release, correction, and rerun.",
+          "Both files have the same checksums before and after the failed release, the fix, and the rerun.",
         claimIds: ["deployment-data-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2629,10 +2629,10 @@ export const projects: PortfolioProject[] = [
       },
       {
         id: "deployment-manifest",
-        title: "Public evidence manifest",
+        title: "File list",
         kind: "record",
         caption:
-          "The checksum list covers the baseline, failure, rollback, correction, new-process retest, compliant rerun, data boundary, environment, and limits.",
+          "Checksums for every run on this page, the environment record, and the limits.",
         claimIds: ["deployment-rollback-01", "deployment-correction-01", "deployment-data-01"],
         privacyClass: "public-sanitized",
         origin: "captured",
@@ -2650,16 +2650,16 @@ export const projects: PortfolioProject[] = [
       depth: "layered",
       nodes: [
         { id: "package", label: "Package", detail: "Hash and version" },
-        { id: "activation", label: "Activation", detail: "Current release link" },
-        { id: "health", label: "Health check", detail: "Required configuration key" },
+        { id: "activation", label: "Activation", detail: "Which version is active" },
+        { id: "health", label: "Health check", detail: "Needs one setting" },
         { id: "active", label: "Active version", detail: "1.0.0 or 2.0.1" },
-        { id: "data", label: "Named data", detail: "Config and user state" }
+        { id: "data", label: "User data", detail: "Settings and data files" }
       ],
       states: [
         {
           id: "baseline",
           label: "Before the fault",
-          summary: "Healthy 1.0.0 is active before a new release is introduced.",
+          summary: "Version 1.0.0 is active and healthy.",
           artifactIds: ["deployment-rollback-retest"],
           nodeStates: {
             package: "normal",
@@ -2672,7 +2672,7 @@ export const projects: PortfolioProject[] = [
         {
           id: "failed-release",
           label: "Failed release",
-          summary: "Release 2.0.0 passes package checks and activates, but its health check cannot find the required configuration key.",
+          summary: "Version 2.0.0 installs, but its health check cannot find a setting it needs.",
           artifactIds: ["deployment-failure"],
           nodeStates: {
             package: "normal",
@@ -2685,7 +2685,7 @@ export const projects: PortfolioProject[] = [
         {
           id: "rollback",
           label: "Rollback check",
-          summary: "The active link returns to 1.0.0 and a separate health check passes.",
+          summary: "Version 1.0.0 is active again and passes a separate health check.",
           artifactIds: ["deployment-failure", "deployment-rollback-retest"],
           nodeStates: {
             package: "normal",
@@ -2698,7 +2698,7 @@ export const projects: PortfolioProject[] = [
         {
           id: "corrected",
           label: "After the fix",
-          summary: "Release 2.0.1 passes in a new process, and a later rerun makes no activation change.",
+          summary: "Version 2.0.1 passes in a new shell, and running the installer again changes nothing.",
           artifactIds: [
             "deployment-correction",
             "deployment-separate-retest",

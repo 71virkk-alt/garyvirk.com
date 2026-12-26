@@ -53,22 +53,24 @@ const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).fi
   canonicalPath={`/work/${project.slug}.html`}
   current="work"
 >
-  <main id="main" style={`--accent:${cover?.color}`}>
+  <main id="main">
     <article>
       <div class="wrap open case">
-        <h1><Title text={copy.title} /></h1>
-        <p class="lede">{copy.lede}</p>
-        <p class="meta small dim">{guide ? "Support guide" : "Lab"}, {copy.area.toLowerCase()}. {copy.tools}.</p>
-        <Facts items={copy.facts} label={guide ? "Guide summary" : "Lab summary"} />
+        <header>
+          <h1><Title text={copy.title} /></h1>
+          <p class="lede">{copy.lede}</p>
+          <p class="meta small dim">{guide ? "Support guide" : "Lab"}, {copy.area.toLowerCase()}. {copy.tools}.</p>
+        </header>
         {cover?.after ? (
           <fieldset class="states flip">
-            <StateSwitch name="drawing" legend="White marks the fault. Switch to see the lab after the fix." />
+            <StateSwitch name="drawing" legend="Coral marks the fault, green the fix." />
             <Cover slug={project.slug} wide />
             <p class="caption swap"><span>{cover.before} </span><span>{cover.after}</span></p>
           </fieldset>
         ) : (
           <Cover slug={project.slug} decorative={false} wide />
         )}
+        <Facts items={copy.facts} label={guide ? "Guide summary" : "Lab summary"} />
       </div>
 
       <div class="wrap body">
@@ -105,7 +107,7 @@ const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).fi
                         <div><dt>Not shown</dt><dd>{note.limitation}</dd></div>
                       </dl>
                       {item?.excerpt && <Output id={item.id} text={item.excerpt} />}
-                      {item?.download && <p class="from small dim">Prepared from the lab records. <a class="link" href={item.download}>Open the full record</a></p>}
+                      {item?.download && <p class="from small dim"><span>Prepared from the lab records</span><a class="link" href={item.download}>Open the full record</a></p>}
                     </article>
                   );
                 })}
@@ -148,7 +150,7 @@ const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).fi
                 {project.claims.map((claim) => (
                   <li>
                     <p>{claim.publicWording}</p>
-                    <p class="small dim">
+                    <p class="shown small dim">
                       Shown in: {claim.evidenceRefs.map((ref, index) => (
                         <>{index > 0 && ", "}<a class="link" href={`#evidence-${ref}`}>{byId.get(ref)?.title}</a></>
                       ))}

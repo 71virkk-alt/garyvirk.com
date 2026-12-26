@@ -1,5 +1,5 @@
 ---
-import { keyLines } from "../data/case-copy";
+import { fixedOutputs, keyLines } from "../data/case-copy";
 
 interface Props {
   id: string;
@@ -15,4 +15,4 @@ const lines = text.split("\n").map((line, index, all) => ({
 }));
 ---
 
-<pre class:list={["out", { keyed: keys.length > 0 }]}><code>{lines.map((line) => line.key ? <mark style={line.hang}>{line.text}</mark> : <span style={line.hang}>{line.text}</span>)}</code></pre>
+<pre class:list={["out", { keyed: keys.length > 0, repaired: fixedOutputs.has(id) }]}><code>{lines.map((line) => line.key ? <mark style={line.hang}>{line.text}</mark> : <span style={line.hang}>{line.text}</span>)}</code></pre>

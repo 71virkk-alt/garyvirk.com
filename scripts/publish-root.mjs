@@ -22,6 +22,7 @@ const publicFiles = [
   "sitemap.xml",
   "favicon.svg",
   "apple-touch-icon.png",
+  "gary-virk-resume.pdf",
   "site.webmanifest"
 ];
 const publicDirectories = [

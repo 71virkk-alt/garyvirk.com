@@ -19,9 +19,12 @@ remains available without JavaScript.
 
 The design is one stylesheet, `_site-src/styles/site.css`, with one typeface
 (Instrument Sans), six text sizes, and two weights. Every page shares the same
-header and footer. Each project has a cover drawing in `_site-src/data/covers.ts`
-where white always marks the fault. Lab drawings have a second state that shows
-only the result recorded after the fix.
+header and footer. Each project has a cover drawing in `_site-src/data/covers.ts`,
+all in one dark style: coral marks the fault and green marks the recorded fix.
+
+`gary-virk-resume.pdf` is printed from the resume page. After changing the
+resume, run `pnpm build && pnpm resume:pdf && pnpm build`. The checks fail if
+the PDF no longer matches the page.
 
 Page wording is kept in `_site-src/data/case-copy.ts`. The evidence behind it,
 including claims, artifacts, checksums, and limits, is kept in

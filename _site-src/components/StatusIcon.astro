@@ -1,0 +1,12 @@
+---
+import type { VisualizationNodeState } from "../data/projects";
+
+const { status } = Astro.props as { status: VisualizationNodeState };
+---
+
+<svg viewBox="0 0 24 24" aria-hidden="true" class={`icon is-${status}`} fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  {status === "normal" && <path d="M6.5 12.5l3.5 3.5 7.5-8" />}
+  {status === "failed" && <path d="M7 7l10 10M17 7L7 17" />}
+  {status === "changed" && <circle cx="12" cy="12" r="5.5" />}
+  {status === "unknown" && <circle cx="12" cy="12" r="5.5" stroke-dasharray="1.5 3.5" />}
+</svg>

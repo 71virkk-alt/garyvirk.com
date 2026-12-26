@@ -1,5 +1,8 @@
 export {};
 
+// Fades are off until the first styled frame has been drawn. See html:not(.ready).
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
+
 const copyButton = document.querySelector<HTMLButtonElement>("[data-copy-email]");
 const copyStatus = document.querySelector<HTMLElement>("[data-copy-status]");
 
@@ -21,6 +24,15 @@ document.querySelectorAll<HTMLAnchorElement>('a[href^="#evidence-"]').forEach((l
   link.addEventListener("click", () => {
     const record = document.getElementById(link.hash.slice(1))?.closest("details");
     if (record) record.open = true;
+  });
+});
+
+// The button that closes a list of records sits under the last one. Closing it
+// from there would leave the reader further down the page, so bring it back.
+document.querySelectorAll<HTMLDetailsElement>(".text details").forEach((list) => {
+  list.addEventListener("toggle", () => {
+    const button = list.querySelector("summary");
+    if (!list.open && button && button.getBoundingClientRect().top < 0) button.scrollIntoView({ block: "center" });
   });
 });
 

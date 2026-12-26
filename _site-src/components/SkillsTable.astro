@@ -1,6 +1,5 @@
 ---
 import { getCopy } from "../data/case-copy";
-import { covers } from "../data/covers";
 import { skills } from "../data/site";
 
 const onSite = skills.filter((skill) => skill.onSite);
@@ -22,7 +21,7 @@ const inLabs = skills.filter((skill) => skill.labs?.length);
           <td>
             <ul>
               {skill.labs?.map((slug) => (
-                <li><a href={`/work/${slug}.html`}><i style={`background:${covers[slug]?.color}`} aria-hidden="true"></i><span class="link">{getCopy(slug).title}</span></a></li>
+                <li><a class="link" href={`/work/${slug}.html`}>{getCopy(slug).title}</a></li>
               ))}
             </ul>
           </td>
