@@ -3,8 +3,8 @@
 //
 // A lab drawing has one layer per recorded state, named after the states in
 // projects.ts. The workbench on a lab page shows them one at a time. A card
-// shows the fault layers, then the fixed layer. Coral is a fault, green is a
-// result recorded after the change. Guides have no states and use slate.
+// shows the fault layers, then the fixed layer. Coral is a fault or a risk,
+// green is a result recorded after the change. Guides have no states and use slate.
 //
 // Addresses, ports, and names come from the published lab records. detail()
 // text only appears when the drawing is wide enough to read it.
@@ -60,6 +60,8 @@ const badge = (x: number, y: number, tone: Tone, mark: string) =>
   `<g class="badge ${tone}"><circle cx="${x}" cy="${y}" r="15"/><path d="M${x} ${y}${mark}"/></g>`;
 const stop = (x: number, y: number, tone: Tone = "bad") => badge(x, y, tone, "m-5-5l10 10m0-10l-10 10");
 const pass = (x: number, y: number, tone: Tone = "good") => badge(x, y, tone, "m-6 0l4.5 4.5l8-9");
+/** An exclamation mark: nothing stopped here, but it should not be here. */
+const risk = (x: number, y: number) => badge(x, y, "bad", "m0-7v8m0 6v.01");
 
 /** Length of a path made of M, H, V, and Q, with corners counted as straight. */
 const lengthOf = (d: string) => {
@@ -78,28 +80,28 @@ const pulse = (d: string, tone: Tone = "") => `<path class="pulse ${tone}" style
 const layer = (under: string, over = ""): Layer => ({ under, over });
 
 // The DHCP exchange: messages one under the other, client at 170, server at 630.
-const row = (index: number) => 178 + index * 62;
+const row = (index: number) => 172 + index * 52;
 const ask = (index: number, tone: Tone = "") => wire(`M170 ${row(index)}H622M611 ${row(index) - 9}l12 9-12 9`, tone);
 const reply = (index: number, tone: Tone = "", from = 630) =>
   wire(`M${from} ${row(index)}H178M189 ${row(index) - 9}l-12 9 12 9`, tone);
-const said = (index: number, value: string, tone: Tone = "", x = 400) => text(x, row(index) - 21, value, tone);
+const said = (index: number, value: string, tone: Tone = "", x = 400) => text(x, row(index) - 19, value, tone);
 
-// Row name, frame widths, the frame that explains the fault, and what it said.
+// Row name, frame widths, the frames that explain the fault, and what they said.
+// Two ARP replies are needed to see two owners of one address.
 const packetRows = [
-  { id: "dns", name: "DNS", widths: [60, 120, 70, 100], marked: 1, before: "NXDOMAIN", after: "A record" },
-  { id: "tcp", name: "TCP", widths: [100, 50, 130, 70], marked: 3, before: "Reset", after: "No reset" },
-  { id: "arp", name: "ARP", widths: [80, 70, 120, 80], marked: 2, before: "2 MACs", after: "1 MAC" },
-  { id: "mtu", name: "MTU", widths: [130, 90, 50, 80], marked: 0, before: "ICMP 3/4", after: "Delivered" }
+  { id: "dns", name: "DNS", widths: [60, 120, 70, 100], marked: [1], before: "NXDOMAIN", after: "A record" },
+  { id: "tcp", name: "TCP", widths: [100, 50, 130, 70], marked: [3], before: "Reset", after: "No reset" },
+  { id: "arp", name: "ARP", widths: [80, 95, 95, 80], marked: [1, 2], before: "2 MACs", after: "1 MAC" },
+  { id: "mtu", name: "MTU", widths: [130, 90, 50, 80], marked: [0], before: "ICMP 3/4", after: "Delivered" }
 ].map((row, index) => {
   const y = 70 + index * 86;
   const starts = row.widths.map((_, at) => 165 + row.widths.slice(0, at).reduce((sum, width) => sum + width + 12, 0));
-  const at = starts[row.marked];
-  const width = row.widths[row.marked];
+  const marks = (kind: string) => row.marked.map((at) => frame(starts[at], y, row.widths[at], 52, kind)).join("");
   return {
     id: row.id,
     base: text(55, y + 26, row.name, "", "start") + row.widths.map((size, i) => frame(starts[i], y, size, 52)).join(""),
-    fault: layer("", pulse(`M136 ${y + 26}H${at + 6}`, "bad") + frame(at, y, width, 52, "o solid bad") + text(745, y + 26, row.before, "bad", "end")),
-    fixed: pulse(`M136 ${y + 26}H515`, "good") + frame(at, y, width, 52, "o good") + text(745, y + 26, row.after, "good", "end")
+    fault: layer("", pulse(`M136 ${y + 26}H${starts[row.marked[0]] + 6}`, "bad") + marks("o solid bad") + text(745, y + 26, row.before, "bad", "end")),
+    fixed: pulse(`M136 ${y + 26}H515`, "good") + marks("o good") + text(745, y + 26, row.after, "good", "end")
   };
 });
 
@@ -108,7 +110,7 @@ const inventoryColumns = [
   { expected: ".1", device: "edge-router", found: ".1" },
   { expected: ".20", device: "workstation", found: ".21" },
   { expected: ".30", device: "backup-nas", found: ".30" },
-  { expected: ".50", device: "office-printer", found: "" }
+  { expected: ".50", device: "office-printer", found: "" } // did not answer the scan
 ].map((column, index) => ({ ...column, x: 55 + index * 140, same: column.expected === column.found }));
 const inventoryAll = (tone: Tone) =>
   layer(
@@ -127,12 +129,12 @@ export const covers: Record<string, Cover> = {
     nodes: node(60, 180, 190, 90, "You") + node(550, 180, 190, 90, "This page", "", "n ghost") + stop(400, 225)
   },
   "windows-endpoint-readiness": {
-    label: "A laptop reaches a service by address, but looking up its name gets no answer",
+    label: "A PC reaches a service by address, but looking up its name gets no answer",
     before: "Answers by IP, not by name.",
     after: "The name resolves again.",
     nodes:
       text(425, 98, "TCP 8443", "quiet") +
-      node(50, 180, 180, 90, "Laptop", "Windows 11") + node(550, 85, 200, 90, "Service", "192.0.2.10") +
+      node(50, 180, 180, 90, "PC", "Windows 11") + node(550, 85, 200, 90, "Service", "192.0.2.10") +
       node(550, 275, 200, 90, "DNS", "service.example.test"),
     states: {
       "dns-fault": layer(
@@ -142,7 +144,7 @@ export const covers: Record<string, Cover> = {
       "wrong-network": layer(
         bad("M288 225Q300 225 300 213V142Q300 130 312 130H550") + bad("M288 225Q300 225 300 237V308Q300 320 312 320H550") +
           pulse("M200 225H262", "bad"),
-        stop(262, 225) + text(330, 225, "No route", "bad", "start")
+        stop(262, 225) + text(330, 225, "Gateway unreachable", "bad", "start")
       ),
       retest: layer(
         wire(service) + good(lookup) + pulse(elbow(220, 225, 300, 320, 562), "good"),
@@ -169,7 +171,7 @@ export const covers: Record<string, Cover> = {
       ),
       "inserted-fault": layer(
         wire("M200 130H225") + bad("M520 130H600") + pulse("M190 130H240", "bad"),
-        frame(280, 92, 240, 76, "o bad") + text(400, 130, "Deny 443", "bad") + text(400, 206, "Permit 443", "quiet") + stop(240, 130)
+        frame(280, 92, 240, 76, "o bad") + text(400, 130, "Deny 443", "bad") + text(400, 206, "Permit 443", "quiet") + stop(240, 130) + text(266, 200, "Blocked", "bad", "end")
       ),
       correction: layer(
         good("M200 130H280M520 130H600") + pulse("M190 130H612", "good"),
@@ -187,16 +189,17 @@ export const covers: Record<string, Cover> = {
     states: {
       "no-offer": layer(
         ask(0) + bad(`M630 ${row(1)}H416`) + pulse(`M170 ${row(0)}H630V${row(1)}H400`, "bad"),
-        said(0, "Discover") + stop(400, row(1)) + text(400, row(1) + 48, "No offer", "bad")
+        said(0, "Discover") + stop(400, row(1)) + text(400, row(1) + 46, "No offer", "bad")
       ),
       "wrong-options": layer(
         ask(0) + reply(1, "bad") + ask(2) + reply(3, "bad") + pulse(`M170 ${row(0)}H630V${row(1)}H170V${row(2)}H630V${row(3)}H170`, "bad"),
         said(0, "Discover") + said(1, "Offer, wrong router", "bad") + said(2, "Request") + said(3, "Ack, wrong router", "bad") + stop(170, row(3))
       ),
       "two-servers": layer(
-        wire("M420 122V450", "quiet") + ask(0) + reply(1) + reply(2, "bad", 420) + pulse(`M170 ${row(0)}H420V${row(2)}`, "bad"),
+        wire("M420 122V450", "quiet") + ask(0) + reply(1) + reply(2, "bad", 420) + ask(3) + reply(4) +
+          pulse(`M170 ${row(0)}H630V${row(1)}H170V${row(3)}H630V${row(4)}H170`),
         node(330, 58, 180, 64, "Server 2", "198.51.100.3", "n bad") + said(0, "Discover", "", 295) + said(1, "Offer", "", 295) +
-          said(2, "Offer", "bad", 295) + stop(420, row(2))
+          said(2, "Second offer", "bad", 295) + said(3, "Request", "", 295) + said(4, "Ack", "", 295) + risk(420, row(2)) + pass(170, row(4), "quiet")
       ),
       retest: layer(
         ask(0, "good") + reply(1, "good") + ask(2, "good") + reply(3, "good") +
@@ -207,8 +210,8 @@ export const covers: Record<string, Cover> = {
     card: { fault: ["no-offer"], fixed: "retest" }
   },
   "packet-triage-library": {
-    label: "Four packet captures, each with one frame marked",
-    before: "One frame explains each.",
+    label: "Four packet captures with the frames that show each fault marked",
+    before: "Four faults, four captures.",
     after: "Each retest is clean.",
     nodes: packetRows.map((row) => row.base).join(""),
     states: {
@@ -219,7 +222,7 @@ export const covers: Record<string, Cover> = {
   },
   "network-inventory-drift": {
     label: "Expected devices compared with the devices found on the network",
-    before: "Four differences found.",
+    before: "4 findings on 3 devices.",
     after: "No differences left.",
     nodes:
       text(55, 70, "Expected", "quiet", "start") + text(55, 374, "Found", "quiet", "start") +
@@ -232,7 +235,7 @@ export const covers: Record<string, Cover> = {
           .join(""),
         inventoryColumns
           .map(({ x, device, found, same }) =>
-            node(x, 268, 130, 76, found || "Gone", device, same ? "n" : found ? "n bad" : "n bad ghost") + (same ? "" : stop(x + 65, 222))
+            node(x, 268, 130, 76, found || "None", device, same ? "n" : found ? "n bad" : "n bad ghost") + (same ? "" : stop(x + 65, 222))
           )
           .join("") +
           node(615, 268, 130, 76, ".60", "not listed", "n bad") + text(745, 374, "4 findings", "bad", "end")
@@ -242,20 +245,20 @@ export const covers: Record<string, Cover> = {
     card: { fault: ["differences"], fixed: "retest" }
   },
   "tls-service-trust": {
-    label: "A request passes the open port and stops at the certificate name check",
+    label: "A request passes the open port and the issuer check, then stops at the certificate name",
     before: "Open port, wrong name.",
     after: "Verified, HTTP 200.",
     nodes:
       node(40, 180, 145, 90, "Client", "curl") + node(233, 180, 145, 90, "Port", "open") +
-      node(427, 180, 145, 90, "Name", "service.lab.test") + node(620, 180, 145, 90, "Issuer", "Portfolio Lab CA"),
+      node(427, 180, 145, 90, "Issuer", "Portfolio Lab CA") + node(620, 180, 145, 90, "Name", "service.lab.test"),
     states: {
       "wrong-hostname": layer(
-        wire("M185 225H233M378 225H388") + wire("M572 225H620", "quiet") + pulse("M175 225H402", "bad"),
-        frame(427, 180, 145, 90, "o bad") + stop(402, 225) + text(499, 312, "No match", "bad")
+        wire("M185 225H233M378 225H427M572 225H581") + pulse("M175 225H596", "bad"),
+        frame(620, 180, 145, 90, "o bad") + stop(596, 225) + text(692, 312, "No match", "bad")
       ),
       "untrusted-issuer": layer(
-        wire("M185 225H233M378 225H427M572 225H581") + pulse("M175 225H596", "bad"),
-        frame(620, 180, 145, 90, "o bad") + stop(596, 225) + text(692, 312, "Unknown", "bad")
+        wire("M185 225H233M378 225H388") + wire("M572 225H620", "quiet") + pulse("M175 225H402", "bad"),
+        frame(427, 180, 145, 90, "o bad") + stop(402, 225) + text(499, 312, "Not trusted", "bad")
       ),
       verified: layer(
         good("M185 225H233M378 225H427M572 225H620") + pulse("M175 225H632", "good"),
@@ -289,12 +292,12 @@ export const covers: Record<string, Cover> = {
     card: { fault: ["bad-password", "access-denied"], fixed: "retest" }
   },
   "reverse-proxy-path": {
-    label: "A proxy sends traffic to closed port 9090 while the backend listens on 8081",
-    before: "Port 9090 is closed.",
+    label: "A proxy sends traffic to port 9090, which refuses it, while the application listens on 8081",
+    before: "Port 9090 refuses.",
     after: "Port 8081 returns 200.",
     nodes:
       node(40, 180, 145, 90, "Client") + node(275, 180, 170, 90, "Proxy", "Nginx") +
-      node(570, 85, 185, 90, "8081", "inventory-api") + node(570, 275, 185, 90, "9090", "closed", "n ghost"),
+      node(570, 85, 185, 90, "8081", "inventory-api") + node(570, 275, 185, 90, "9090", "refused", "n ghost"),
     states: {
       direct: layer(
         wire("M112 180V142Q112 130 124 130H570") + pulse("M112 192V142Q112 130 124 130H582"),
@@ -337,27 +340,28 @@ export const covers: Record<string, Cover> = {
     label: "Version 1.0.0 is replaced by 2.0.0, which fails",
     before: "2.0.0 fails its check.",
     after: "Rolled back, 2.0.1 passes.",
-    nodes: node(50, 180, 170, 90, "1.0.0", "healthy"),
+    nodes: node(50, 180, 170, 90, "1.0.0", " "),
     states: {
       baseline: layer(
         "",
-        node(315, 70, 170, 90, "2.0.0", "not installed", "n ghost") + node(580, 180, 170, 90, "2.0.1", "not released", "n ghost") +
-          pass(220, 180, "quiet")
+        detail(135, 240, "active, healthy") + node(315, 70, 170, 90, "2.0.0", "not installed", "n ghost") +
+          node(580, 180, 170, 90, "2.0.1", "not installed", "n ghost") + pass(220, 180, "quiet")
       ),
       "failed-release": layer(
         wire("M135 180V127Q135 115 147 115H304M293 106l12 9-12 9") + pulse("M135 192V127Q135 115 147 115H327", "bad"),
-        node(315, 70, 170, 90, "2.0.0", "health check", "n bad") + stop(485, 70) + text(400, 194, "Failed", "bad") +
-          node(580, 180, 170, 90, "2.0.1", "not released", "n ghost")
+        detail(135, 240, "replaced") + node(315, 70, 170, 90, "2.0.0", "active, unhealthy", "n bad") + stop(485, 70) +
+          text(400, 194, "Failed", "bad") + node(580, 180, 170, 90, "2.0.1", "not installed", "n ghost")
       ),
       rollback: layer(
         good("M400 160V213Q400 225 388 225H230") + wire("M241 216l-12 9 12 9", "good") + pulse("M400 150V213Q400 225 388 225H208", "good"),
-        node(315, 70, 170, 90, "2.0.0", "removed", "n ghost") + node(580, 180, 170, 90, "2.0.1", "not released", "n ghost") + pass(220, 180)
+        detail(135, 240, "active, healthy") + node(315, 70, 170, 90, "2.0.0", "inactive", "n ghost") +
+          node(580, 180, 170, 90, "2.0.1", "not installed", "n ghost") + pass(220, 180)
       ),
       corrected: layer(
         good("M400 160V213Q400 225 388 225H230") + wire("M241 216l-12 9 12 9", "good") +
           good("M135 270V338Q135 350 147 350H653Q665 350 665 338V280") + wire("M656 291l9-12 9 12", "good") +
           pulse("M135 260V338Q135 350 147 350H653Q665 350 665 338V258", "good"),
-        node(315, 70, 170, 90, "2.0.0", "removed", "n ghost") + node(580, 180, 170, 90, "2.0.1", "healthy", "n good") +
+        detail(135, 240, "inactive") + node(315, 70, 170, 90, "2.0.0", "inactive", "n ghost") + node(580, 180, 170, 90, "2.0.1", "active, healthy", "n good") +
           pass(750, 180) + text(400, 322, "Then 2.0.1", "good")
       )
     },

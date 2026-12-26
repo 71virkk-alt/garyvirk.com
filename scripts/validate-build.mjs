@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { labResults } from "./lab-results.mjs";
 import { resumeFingerprint } from "./resume-text.mjs";
 
 const repoRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -11,7 +12,7 @@ const { projects } = await import(new URL("../_site-src/data/projects.ts", impor
 const { claimRegister, credentials, resumePdf, skills } = await import(
   new URL("../_site-src/data/site.ts", import.meta.url)
 );
-const { caseCopy, featuredLab, fixedOutputs, keyLines, rowLabs, sideLabs } = await import(
+const { caseCopy, fixedOutputs, homeLabs, keyLines, leadLab } = await import(
   new URL("../_site-src/data/case-copy.ts", import.meta.url)
 );
 const { covers, draw } = await import(new URL("../_site-src/data/covers.ts", import.meta.url));
@@ -151,7 +152,7 @@ for (const project of projects) {
     assert(stateIds.size === project.visualization.states.length, `${project.slug} visualization has duplicate state IDs.`);
     assert(project.visualization.states.length >= 2, `${project.slug} visualization has fewer than two states.`);
     for (const state of project.visualization.states) {
-      for (const nodeId of Object.keys(state.nodeStates)) {
+      for (const nodeId of Object.keys(state.checks)) {
         assert(nodeIds.has(nodeId), `${project.slug} visualization state ${state.id} references an unknown node: ${nodeId}.`);
       }
       for (const artifactId of state.artifactIds) {
@@ -244,8 +245,8 @@ for (const [name, html] of [
 }
 
 for (const phrase of [
-  "an IT specialist for Windows endpoints and networks",
-  "Selected labs",
+  "IT support and network troubleshooting</h1>",
+  "More labs",
   "Experience",
   "Education",
   "Certifications",
@@ -258,8 +259,7 @@ for (const phrase of [
   "data-copy-email",
   "Field Service / End-User Support Technician",
   "Experis / Manpower Services Canada Ltd.",
-  "<h3>Cummins</h3>",
-  "On site for Dell Canada, through Experis / Manpower Services Canada Ltd.",
+  "Dell Canada assignment at Cummins",
   "May 2023 to December 2025",
   "Diagnose",
   "Deploy and repair",
@@ -277,10 +277,12 @@ for (const phrase of [
   'name="attachment"',
   'name="_honey"',
   'name="_next" value="https://garyvirk.com/message-sent.html"',
+  "This form uses FormSubmit.",
   "Do not include passwords or sensitive personal information"
 ]) {
   assert(home.includes(phrase), `Homepage contact form is missing: ${phrase}`);
 }
+assert(!/minlength=/.test(home), "The contact form must not have a length rule it does not explain.");
 for (const phrase of [
   "more than three years",
   "Bluum",
@@ -324,9 +326,11 @@ const publishedSlugs = new Set(publishedProjects.map((project) => project.slug))
 for (const slug of Object.keys(caseCopy)) {
   assert(publishedSlugs.has(slug), `Page copy exists for a project that is not published: ${slug}.`);
 }
-for (const slug of [featuredLab, ...sideLabs, ...rowLabs]) {
+for (const slug of [leadLab, ...homeLabs]) {
   assert(home.includes(`href="/work/${slug}.html"`), `Homepage does not link to ${slug}.`);
 }
+const recordedResults = labResults(read);
+let stateCount = 0;
 // Every lab card has a fault and a fixed state, each with its own short line.
 for (const project of publishedProjects) {
   const cover = covers[project.slug];
@@ -361,16 +365,29 @@ for (const project of publishedProjects) {
   const page = read(`work/${project.slug}.html`);
   for (const state of states) {
     assert(["before", "fault", "fixed"].includes(state.phase), `${project.slug} state ${state.id} has no phase.`);
-    assert(nodes.every((node) => state.nodeStates[node.id]), `${project.slug} state ${state.id} leaves out a checkpoint.`);
+    // The status and the words must be what the published files show. They are
+    // worked out from the files alone, in lab-results.mjs.
+    const results = recordedResults[project.slug]?.[state.id] ?? {};
+    assert(
+      nodes.length === Object.keys(results).length && nodes.length === Object.keys(state.checks).length,
+      `${project.slug} state ${state.id} does not cover the same checkpoints as the record.`
+    );
+    for (const { id } of nodes) {
+      assert(
+        JSON.stringify(state.checks[id]) === JSON.stringify(results[id]),
+        `${project.slug} state ${state.id} says ${state.checks[id]?.join(" ")} for ${id}. The record shows ${results[id]?.join(" ")}.`
+      );
+    }
+    stateCount += 1;
     assert(
       state.artifactIds.length > 0 && state.artifactIds.every((id) => project.evidence.some((item) => item.id === id)),
       `${project.slug} state ${state.id} names an unknown record.`
     );
     assert(page.includes(`id="bench-${state.id}"`), `${project.slug} workbench has no control for ${state.id}.`);
     // Output in the workbench must be real lines of the file it links to.
-    for (const { file, lines } of bench[project.slug][state.id] ?? []) {
+    for (const { file, name, lines } of bench[project.slug][state.id] ?? []) {
       const recorded = read(file.slice(1)).split(/\r?\n/).map((line) => line.trim());
-      assert(state.phase === "fixed" || page.includes(`href="${file}"`), `${project.slug} does not link the output of ${state.id}.`);
+      assert(page.includes(`href="${file}">${name}</a>`), `${project.slug} does not link the output of ${state.id}: ${file}.`);
       for (const line of lines) {
         assert(
           typeof line === "string"
@@ -382,15 +399,34 @@ for (const project of publishedProjects) {
     }
   }
 }
+assert(stateCount === 34, `Checked ${stateCount} lab states against the records instead of 34.`);
+// The homepage table must repeat the same results as the lab page.
+for (const state of ["dns-fault", "wrong-network", "retest"]) {
+  for (const check of ["gateway", "dns", "tcp"]) {
+    const [, says] = recordedResults[leadLab][state][check];
+    assert(home.includes(`</svg>${says}</span>`), `Homepage table does not show ${says} for ${state}.`);
+  }
+  for (const { file } of bench[leadLab][state]) assert(home.includes(`href="${file}"`), `Homepage table does not link ${file}.`);
+}
 assert(
-  [featuredLab, ...sideLabs, ...rowLabs].length === 6 && home.includes('id="labs-fixed"'),
-  "Homepage must show six labs with a fault and fix switch."
+  new Set([leadLab, ...homeLabs]).size === 7 && homeLabs.length === 6 && home.includes('id="labs-fixed"'),
+  "Homepage must show one lab in full and six more with a fault and fix switch."
+);
+// Pointing at a card, or moving to it with the keyboard, must not show another
+// state than the one that is chosen.
+assert(
+  !/:(?:hover|focus-visible)[^{}]*\{[^}]*--now/.test(stylesheet) && !/:(?:hover|focus-visible)[^{}]*\.(?:swap|fixed|fault|pulse|rule)\b/.test(stylesheet),
+  "Hover or focus changes a lab drawing."
 );
 const intro = home.match(/<p class="intro">[\s\S]*?<\/p>/)?.[0].replace(/\s+/g, " ") ?? "";
-for (const phrase of ["Cummins", "Dell Canada", "more than two and a half years on site", "ServiceNow", "isolated drills"]) {
+for (const phrase of ["Cummins", "Dell laptops", "more than two and a half years on site", "ServiceNow", "Windows users"]) {
   assert(intro.includes(phrase), `Homepage introduction is missing: ${phrase}.`);
 }
 assert(!intro.includes("<strong"), "Homepage introduction has bold text in the middle of a sentence.");
+assert(
+  home.indexOf('id="experience"') < home.indexOf('id="case-title"') && home.indexOf('id="case-title"') < home.indexOf('id="work"'),
+  "The homepage must lead with paid work, then the Windows lab, then the other labs."
+);
 const opening = home.slice(home.indexOf("<main"), home.indexOf('id="work"'));
 assert((opening.match(/Mississauga/g) || []).length === 1, "The top of the homepage must name Mississauga once.");
 assert(
@@ -418,6 +454,10 @@ for (const [id, { state, rows }] of Object.entries(inventoryStates)) {
 }
 const siteScript = readFileSync(join(repoRoot, "_site-src/scripts/site.ts"), "utf8");
 assert(
+  siteScript.includes('addEventListener("focusout"') && stylesheet.includes("html:not(.ready) .top:has(.menu[open]) { position: relative;"),
+  "The phone menu must close when the keyboard leaves it, and must not cover the page without a script."
+);
+assert(
   stylesheet.includes("html:not(.ready) * { transition: none !important; }") && siteScript.includes('classList.add("ready")'),
   "Fades must stay off until the page is ready, or both drawing states show while it loads."
 );
@@ -436,6 +476,20 @@ for (const value of [
 ]) {
   assert(topologySource.includes(value) && aclPage.includes(value), `Redrawn topology does not match the record: ${value}.`);
 }
+// "Captured in the lab" is only for text that is word for word in the file it
+// links to, in the same order. Anything else is a summary and must say so.
+for (const { evidence, slug } of publishedProjects.filter((project) => project.kind === "executed-lab")) {
+  for (const { id, origin, excerpt, download } of evidence) {
+    if (!excerpt || !download) continue;
+    const recorded = read(download.slice(1)).split(/\r?\n/).map((line) => line.trim());
+    let at = -1;
+    const exact = excerpt.split("\n").map((line) => line.trim()).filter(Boolean).every((line) => {
+      at = recorded.indexOf(line, at + 1);
+      return at >= 0;
+    });
+    assert(exact === (origin === "captured"), `${slug} labels ${id} as ${origin}, but its text is ${exact ? "" : "not "}word for word in the record.`);
+  }
+}
 // A highlighted line must be a real line of the published excerpt.
 for (const [id, lines] of Object.entries(keyLines)) {
   const item = publishedProjects.flatMap((project) => project.evidence).find((entry) => entry.id === id);
@@ -453,9 +507,9 @@ assert(
   "Work index does not list every playbook once."
 );
 assert(
-  work.indexOf("Executed labs</h2>") > 0 &&
-    work.lastIndexOf("data-area=") < work.indexOf("Deskside triage playbooks</h2>") &&
-    work.indexOf("Deskside triage playbooks</h2>") < work.indexOf("data-playbook"),
+  work.indexOf("Troubleshooting labs</h2>") > 0 &&
+    work.lastIndexOf("data-area=") < work.indexOf("Support playbooks</h2>") &&
+    work.indexOf("Support playbooks</h2>") < work.indexOf("data-playbook"),
   "Work index must list labs and playbooks in two separate sections."
 );
 // A skill must name where it was used, and any lab it names must be published.
@@ -597,6 +651,15 @@ if (existsSync(pdfPath)) {
   const pdf = readFileSync(pdfPath).toString("latin1");
   assert((pdf.match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length === 1, "Resume PDF is not one page.");
   assert(!/\/Users\/|@gmail\.com/i.test(pdf), "Resume PDF contains private information.");
+  // Every link in the PDF must work for someone who only has the file.
+  const labLinks = [...resume.matchAll(/href="(\/work\/[^"]+\.html)"/g)].map(([, href]) => `https://garyvirk.com${href}`);
+  const expected = ["mailto:i@garyvirk.com", "https://garyvirk.com/", "https://www.linkedin.com/in/gary-virk/", ...labLinks].sort();
+  const links = [...pdf.matchAll(/\/URI\s*\(([^)]*)\)/g)].map(([, uri]) => uri);
+  assert(labLinks.length === 5, "The resume must link to five labs.");
+  assert(
+    [...new Set(links)].sort().join("\n") === expected.join("\n"),
+    `Resume PDF links are wrong: ${[...new Set(links)].filter((link) => !expected.includes(link)).join(", ") || "some are missing"}.`
+  );
 } else {
   assert(false, "Resume PDF is missing. Run pnpm resume:pdf.");
 }
@@ -623,7 +686,7 @@ for (const slug of selectedSlugs) {
   const casePage = read(casePath);
   const project = projects.find((item) => item.slug === slug);
   assert(casePage.includes('aria-label="Lab summary"'), `${casePath} has no summary.`);
-  for (const phrase of ["Executed lab,", "How I isolated it", "Outcome &amp; scope"]) {
+  for (const phrase of ["Lab, ", "How I isolated it", "Outcome &amp; scope"]) {
     assert(casePage.includes(phrase), `${casePath} is missing: ${phrase}`);
   }
   assert(casePage.includes(project.limitation), `${casePath} does not state its scope.`);
@@ -677,7 +740,7 @@ for (const slug of technicalNoteSlugs) {
   const notePath = `work/${slug}.html`;
   const notePage = read(notePath);
   for (const phrase of [
-    "Deskside playbook,",
+    "Support playbook, ",
     "Based on",
     "are out of scope.",
     "Sources"
@@ -685,7 +748,7 @@ for (const slug of technicalNoteSlugs) {
     assert(notePage.includes(phrase), `${notePath} is missing: ${phrase}`);
   }
   // A playbook must never look like a lab.
-  for (const phrase of ["Captured in the lab", "Prepared from the lab records", "Executed lab", "data-bench"]) {
+  for (const phrase of ["Captured in the lab", "Summary of the lab record", "Prepared from the lab records", ">Lab, ", "data-bench"]) {
     assert(!notePage.includes(phrase), `${notePath} presents a playbook as a lab: ${phrase}`);
   }
   assert(

@@ -13,7 +13,7 @@ import { profile } from "../data/site";
     <label><span>Full name</span><input type="text" name="name" autocomplete="name" maxlength="120" required /></label>
     <label><span>Your email</span><input type="email" name="email" autocomplete="email" inputmode="email" maxlength="160" required /></label>
   </div>
-  <label><span>Message</span><textarea name="message" rows="6" minlength="20" maxlength="2000" required></textarea></label>
+  <label><span>Message</span><textarea name="message" rows="6" maxlength="2000" required></textarea></label>
   <label>
     <span>Attachment (optional)</span>
     <input type="file" name="attachment" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg" aria-describedby="file-help" data-contact-file />
@@ -26,7 +26,7 @@ import { profile } from "../data/site";
     <a class="link" href={`mailto:${profile.email}`} data-contact-fallback hidden>Open this message in your email app</a>
   </div>
   <p class="small dim">
-    FormSubmit delivers this form to my inbox. Do not include passwords or sensitive personal information.{" "}
+    This form uses FormSubmit. You can also email me directly. Do not include passwords or sensitive personal information.{" "}
     <a class="link" href="https://formsubmit.co/privacy.pdf" rel="noopener noreferrer">FormSubmit privacy policy</a>
   </p>
 </form>

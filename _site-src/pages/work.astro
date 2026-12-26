@@ -2,19 +2,20 @@
 import WorkRow from "../components/WorkRow.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { flagshipProjects, supportingProjects, technicalNotes } from "../data/projects";
-import { featuredLab, getCopy } from "../data/case-copy";
+import { getCopy } from "../data/case-copy";
 
-const flagships = [...flagshipProjects].sort((a, b) => Number(b.slug === featuredLab) - Number(a.slug === featuredLab));
+const firstGuide = "laptop-boot-storage-triage";
+const guides = [...technicalNotes].sort((a, b) => Number(b.slug === firstGuide) - Number(a.slug === firstGuide));
 const toRow = ({ slug }: { slug: string }) => ({ slug, ...getCopy(slug) });
-const labs = [...flagships, ...supportingProjects].map(toRow);
-const playbooks = technicalNotes.map(toRow);
+const labs = [...flagshipProjects, ...supportingProjects].map(toRow);
+const playbooks = guides.map(toRow);
 const toId = (area: string) => area.toLowerCase().replace(/\s+/g, "-");
 const areas = ["Networking", "Endpoint support", "Systems"];
 ---
 
 <BaseLayout
   title="Work | Gary Virk"
-  description="Ten executed troubleshooting labs and three deskside triage playbooks covering Windows endpoints, DNS, DHCP, access lists, file shares, HTTPS, SSH, and software deployment."
+  description="Ten troubleshooting labs and three support playbooks covering Windows endpoints, DNS, DHCP, access lists, file shares, HTTPS, SSH, and software deployment."
   canonicalPath="/work.html"
   current="work"
 >
@@ -22,14 +23,14 @@ const areas = ["Networking", "Endpoint support", "Systems"];
     <div class="wrap open">
       <h1>Work</h1>
       <p class="lede">
-        Ten diagnostic drills on failures that look alike from the user’s side, separated by the log line
-        or packet that gives each one away. Three playbooks for the calls that start at a desk.
+        I ran ten troubleshooting labs and saved the results. The three support playbooks are checklists I wrote from
+        vendor documentation.
       </p>
     </div>
 
     <section class="wrap group" aria-labelledby="labs-title">
-      <h2 id="labs-title">Executed labs</h2>
-      <p class="dim">One fault at a time, a fix, and a retest that also checks what should stay blocked or unchanged.</p>
+      <h2 id="labs-title">Troubleshooting labs</h2>
+      <p class="dim">Each lab has a fault, a fix, and a retest, with the saved output to check them against.</p>
       <fieldset class="states filter">
         <legend class="hidden">Show labs from one area</legend>
         <input type="radio" name="area" id="area-all" checked />
@@ -45,15 +46,15 @@ const areas = ["Networking", "Endpoint support", "Systems"];
     </section>
 
     <section class="wrap group" aria-labelledby="playbooks-title">
-      <h2 id="playbooks-title">Deskside triage playbooks</h2>
-      <p class="dim">Operational checklists: what to check first, where to stop, and what to hand over. Built from Microsoft, Apple, and Dell documentation.</p>
+      <h2 id="playbooks-title">Support playbooks</h2>
+      <p class="dim">What to check first, where to stop, and what to hand over. Built from Microsoft, Apple, and Dell documentation.</p>
       <ul class="index">{playbooks.map((row) => <li data-playbook><WorkRow {...row} /></li>)}</ul>
     </section>
 
     <section class="wrap section split" aria-labelledby="hygiene-title">
-      <h2 id="hygiene-title">Lab hygiene</h2>
+      <h2 id="hygiene-title">How I ran the labs</h2>
       <p class="prose">
-        Labs use test users, test devices, and addresses from the RFC 5737 documentation ranges
+        I used test users, test devices, and addresses from the RFC 5737 documentation ranges
         (<code>192.0.2.0/24</code>, <code>198.51.100.0/24</code>) or private lab subnets. Pages show selected output, and raw
         packet captures stay offline. Playbooks link the vendor documents they follow. Nothing here comes from an employer’s
         systems or tickets.

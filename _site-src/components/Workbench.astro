@@ -5,19 +5,13 @@
 import Cover from "./Cover.astro";
 import StatusIcon from "./StatusIcon.astro";
 import { bench, type BenchLine } from "../data/bench";
-import type { ProjectVisualization, VisualizationNodeState } from "../data/projects";
+import type { ProjectVisualization } from "../data/projects";
 
 interface Props {
   slug: string;
   view: ProjectVisualization;
 }
 const { slug, view } = Astro.props;
-const words: Record<VisualizationNodeState, string> = {
-  normal: "OK",
-  failed: "Failed",
-  changed: "Changed",
-  unknown: view.unknown ?? "Not reached"
-};
 // Open on the first fault, because that is what the page is about.
 const first = view.states.findIndex((state) => state.phase === "fault");
 const sources = (id: string) => {
@@ -26,7 +20,6 @@ const sources = (id: string) => {
   return found;
 };
 const textOf = (line: BenchLine) => (typeof line === "string" ? line : line.part);
-const nameOf = (file: string) => file.split("/").slice(-2).join("/");
 ---
 
 <fieldset class="bench states" data-bench style={`--columns:${view.states.length === 4 ? 2 : view.states.length}`}>
@@ -45,12 +38,12 @@ const nameOf = (file: string) => file.split("/").slice(-2).join("/");
           <p>{state.summary}</p>
           <ol class="path small">
             {view.nodes.map((node) => {
-              const status = state.nodeStates[node.id] ?? "unknown";
+              const [status, says] = state.checks[node.id];
               return (
                 <li>
                   <StatusIcon status={status} />
                   <span>{node.label}<span class="dim">{node.detail}</span></span>
-                  <span class={`is-${status}`}>{words[status]}</span>
+                  <span class={`is-${status}`}>{says}</span>
                 </li>
               );
             })}
@@ -62,11 +55,7 @@ const nameOf = (file: string) => file.split("/").slice(-2).join("/");
       {view.states.map((state, index) => (
         <div data-s={index + 1} class={state.phase}>
           <pre><code>{sources(state.id).flatMap((source) => source.lines).map((line) => <span class:list={[{ part: typeof line !== "string" }]}>{textOf(line)}</span>)}</code></pre>
-          <p class="small dim">
-            {sources(state.id).length === 1
-              ? <a class="link" href={sources(state.id)[0].file}>{nameOf(sources(state.id)[0].file)}</a>
-              : <span>One line from each retest</span>}
-          </p>
+          <ul class="small dim">{sources(state.id).map(({ file, name }) => <li><a class="link" href={file}>{name}</a></li>)}</ul>
           <button class="pill grab" type="button" data-copy-output aria-label="Copy this output"><span>Copy</span><span aria-hidden="true">Copied</span></button>
         </div>
       ))}

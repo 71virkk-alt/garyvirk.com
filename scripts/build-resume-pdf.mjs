@@ -14,10 +14,16 @@ const output = join(repoRoot, "_site-public", "gary-virk-resume.pdf");
 const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".woff2": "font/woff2", ".svg": "image/svg+xml" };
 
+// A printed link keeps the address of the page it was printed from, so links to
+// other pages of the site must name the site, not this temporary server.
+const site = "https://garyvirk.com";
+const withSiteLinks = (html) => html.replace(/(<a\b[^>]*\shref=")\/(?!\/)/g, `$1${site}/`);
+
 const server = createServer((request, response) => {
   try {
     const path = new URL(request.url ?? "/", "http://localhost").pathname;
-    const body = readFileSync(join(distRoot, path));
+    const file = readFileSync(join(distRoot, path));
+    const body = extname(path) === ".html" ? withSiteLinks(file.toString("utf8")) : file;
     response.writeHead(200, { "Content-Type": types[extname(path)] ?? "application/octet-stream" }).end(body);
   } catch {
     response.writeHead(404).end();

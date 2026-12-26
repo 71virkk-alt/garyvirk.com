@@ -1,43 +1,35 @@
 ---
 import Certifications from "../components/Certifications.astro";
 import ContactForm from "../components/ContactForm.astro";
-import Facts from "../components/Facts.astro";
+import LeadCase from "../components/LeadCase.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import SkillsTable from "../components/SkillsTable.astro";
 import StateSwitch from "../components/StateSwitch.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import portrait from "../../assets/gary-virk-portrait.webp";
-import { featuredLab, keyLines, rowLabs, sideLabs } from "../data/case-copy";
+import { homeLabs } from "../data/case-copy";
 import { publicProjects } from "../data/projects";
 import { education, experience, profile } from "../data/site";
 
 const job = experience[0];
 const school = education[0];
-const facts = [
-  { label: "Last role", value: `${job.role}, ${job.period}` },
-  { label: "Worked at", value: "Cummins, for Dell Canada" },
-  { label: "Certified", value: "CCNA, CompTIA A+, Network+, and CIOS" },
-  { label: "Diploma", value: `${school.program}, ${school.school}` }
-];
-// The same two router lines that decide the case on its own page.
-const ruleBefore = keyLines["acl-failure"]?.[0]?.trim();
-const ruleAfter = keyLines["acl-correction"]?.[0]?.trim();
+const labCount = publicProjects.filter((project) => project.kind === "executed-lab").length;
 ---
 
 <BaseLayout>
   <main id="main">
     <div class="hero wrap">
       <div class="copy">
-        <h1>I’m Gary Virk, an IT specialist for Windows endpoints and networks.</h1>
+        <h1>IT support and network troubleshooting</h1>
         <p class="intro">
-          I spent more than two and a half years on site at Cummins for Dell Canada, keeping staff productive on their
-          Windows computers and leaving clear ServiceNow notes. In my home lab I run isolated drills on failures that look
-          the same to a user, tell them apart by the exact log line or packet, and check that the fix breaks nothing else.
+          I’m Gary Virk. I spent more than two and a half years on site at Cummins, supporting Windows users. I repaired
+          Dell laptops, set up workstations, and logged fixes and escalations in ServiceNow.
         </p>
         <div class="row">
-          <a class="pill solid" href="/work.html">See my work</a>
-          <a class="pill" href="/resume.html">Read my resume</a>
+          <a class="pill solid" href="/resume.html">View resume</a>
+          <a class="pill" href="/work.html">See my labs</a>
         </div>
+        <p class="small dim held">Cisco CCNA, CompTIA A+, Network+, and CIOS. Networking diploma from {school.school}.</p>
       </div>
       <figure class="portrait">
         <div><img src={portrait.src} width={portrait.width} height={portrait.height} alt="Black-and-white portrait of Gary Virk" fetchpriority="high" /></div>
@@ -45,41 +37,15 @@ const ruleAfter = keyLines["acl-correction"]?.[0]?.trim();
       </figure>
     </div>
 
-    <div class="wrap home-facts"><Facts items={facts} label="At a glance" /></div>
-
-    <section class="wrap section" id="work" aria-labelledby="work-title">
-      <div class="head">
-        <h2 id="work-title">Selected labs</h2>
-      </div>
-      <fieldset class="states flip">
-        <StateSwitch name="labs" legend="Each drill isolates one fault. Coral marks where it stops, green the retest." />
-        <div class="grid lead-grid">
-          <div class="featured">
-            <ProjectCard slug={featuredLab} large />
-            <div class="rule">
-              <p class="small dim">Router output from this lab</p>
-              <p class="swap"><code>{ruleBefore}</code><code>{ruleAfter}</code></p>
-            </div>
-          </div>
-          <div class="stack">{sideLabs.map((slug, index) => <ProjectCard slug={slug} summary={false} states order={index + 1} />)}</div>
-        </div>
-        <div class="grid three">{rowLabs.map((slug, index) => <ProjectCard slug={slug} summary={false} states order={index + 3} />)}</div>
-      </fieldset>
-      <a class="pill all" href="/work.html">See all {publicProjects.length} projects</a>
-    </section>
-
     <section class="wrap section split" id="experience" aria-labelledby="experience-title">
       <h2 id="experience-title">Experience</h2>
       <div>
         <div class="employer">
           <div>
-            <h3>Cummins</h3>
-            <p class="dim">On site for Dell Canada, through {job.company}</p>
+            <h3 class="role">{job.role}</h3>
+            <p class="dim">{job.company}<br />{job.assignment}</p>
           </div>
-          <div>
-            <p class="role">{job.role}</p>
-            <p class="dim">{job.period}</p>
-          </div>
+          <p class="dim">{job.period}</p>
         </div>
         <ul class="pillars">
           {job.pillars.map((pillar) => (
@@ -90,6 +56,17 @@ const ruleAfter = keyLines["acl-correction"]?.[0]?.trim();
           ))}
         </ul>
       </div>
+    </section>
+
+    <LeadCase />
+
+    <section class="wrap section" id="work" aria-labelledby="work-title">
+      <h2 id="work-title">More labs</h2>
+      <fieldset class="states flip">
+        <StateSwitch name="labs" legend="One fault at a time. Coral marks the fault, green the retest." />
+        <div class="grid three">{homeLabs.map((slug, index) => <ProjectCard slug={slug} summary={false} states order={index} />)}</div>
+      </fieldset>
+      <a class="pill all" href="/work.html">See all {labCount} labs and {publicProjects.length - labCount} playbooks</a>
     </section>
 
     <section class="wrap section split" aria-labelledby="credentials-title">

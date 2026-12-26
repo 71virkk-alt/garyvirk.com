@@ -97,7 +97,8 @@ document.querySelectorAll<HTMLButtonElement>("[data-copy-output]").forEach((butt
   });
 });
 
-// The phone menu closes after a choice, on Escape, and when leaving the page.
+// The phone menu closes after a choice, on Escape, when the keyboard moves out of
+// it, and when leaving the page.
 const menu = document.querySelector<HTMLDetailsElement>("[data-menu]");
 if (menu) {
   const close = () => { menu.open = false; };
@@ -106,6 +107,9 @@ if (menu) {
     if (event.key !== "Escape" || !menu.open) return;
     close();
     menu.querySelector("summary")?.focus();
+  });
+  menu.addEventListener("focusout", ({ relatedTarget }) => {
+    if (relatedTarget instanceof Node && !menu.contains(relatedTarget)) close();
   });
   window.addEventListener("pagehide", close);
   window.matchMedia("(min-width: 561px)").addEventListener("change", close);

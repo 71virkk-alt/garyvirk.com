@@ -54,7 +54,7 @@ ul, ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 h1, h2, h3, h4 { font-weight: 500; text-wrap: balance; }
-h1 { font-size: var(--size-1); line-height: 1.08; letter-spacing: -0.025em; }
+h1 { font-size: var(--size-1); line-height: 1.06; letter-spacing: -0.03em; }
 h2 { font-size: var(--size-3); line-height: 1.15; letter-spacing: -0.02em; }
 strong { color: var(--ink); font-weight: 500; }
 h3 { font-size: var(--size-4); line-height: 1.3; letter-spacing: -0.01em; }
@@ -65,7 +65,7 @@ p { text-wrap: pretty; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
 ::selection { background: #fff; color: #000; }
 
-.wrap { max-width: 1440px; margin-inline: auto; padding-inline: var(--side); }
+.wrap { max-width: 1248px; margin-inline: auto; padding-inline: var(--side); }
 .dim { color: var(--dim); }
 .nowrap { white-space: nowrap; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -103,7 +103,9 @@ dd, table, pre, code, .small, .dim, .mono, .steps, .path, .states, .cover { font
 .top .pill::after { content: ""; position: absolute; inset: -4px 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; }
 
-/* Phone menu: two lines that turn into a cross, and a full-height list. */
+/* Phone menu: two lines that turn into a cross, and a full-height list. A
+   script closes the list again. Without one it pushes the page down instead,
+   so it never covers the section a link goes to. */
 .menu { display: none; margin: 0; }
 .menu summary { position: relative; width: 44px; height: 44px; cursor: pointer; }
 .menu i::before, .menu i::after { content: ""; position: absolute; left: 12px; width: 20px; height: 2px; background: var(--ink); transition: transform 0.25s; }
@@ -113,6 +115,9 @@ dd, table, pre, code, .small, .dim, .mono, .steps, .path, .states, .cover { font
 .menu[open] i::after { transform: translateY(-4px) rotate(-45deg); }
 .menu nav { position: absolute; left: 0; right: 0; top: 64px; height: calc(100vh - 64px); height: calc(100dvh - 64px); padding: 8px var(--side) 32px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); }
 .top .menu nav { display: block; }
+html:not(.ready) .top { --list: calc(5 * (28px + 1.2 * var(--size-3)) + 40px); }
+html:not(.ready) .top:has(.menu[open]) { position: relative; margin-bottom: var(--list); }
+html:not(.ready) .menu nav { height: var(--list); }
 .top .menu nav a { display: block; padding-block: 14px; font-size: var(--size-3); line-height: 1.2; letter-spacing: -0.02em; }
 
 /* Project drawings: dark schematics with thin lines */
@@ -178,8 +183,8 @@ dd, table, pre, code, .small, .dim, .mono, .steps, .path, .states, .cover { font
   .badge { transform: scale(2); transform-box: fill-box; transform-origin: center; }
 }
 
-/* Every lab drawing has a fault and a fixed state, set by one number.
-   Hovering over a card, or focusing it, previews the fix.
+/* Every lab drawing has a fault and a fixed state, set by one number. Only the
+   radio buttons change it, so a drawing always agrees with the chosen button.
    One state leaves before the other arrives, so they never overlap. */
 .to-fixed:checked ~ * { --now: 1; }
 /* Nothing fades until the page is ready. Otherwise both states show while it loads. */
@@ -188,10 +193,7 @@ html:not(.ready) * { transition: none !important; }
 .cover .fault, .swap > :first-child { opacity: calc(1 - var(--now, 0)); transition-delay: calc(var(--step) + (1 - var(--now, 0)) * 0.2s); }
 .cover .fixed, .swap > :last-child { opacity: var(--now, 0); transition-delay: calc(var(--step) + var(--now, 0) * 0.2s); }
 /* The pulse starts once the state it belongs to has arrived. */
-.to-fault:checked ~ * .fault .pulse, .to-fixed:checked ~ * .fixed .pulse, .card:focus-visible .fixed .pulse, .lost .pulse { animation: pulse var(--run, 1s) cubic-bezier(0.45, 0, 0.25, 1) calc(var(--order, 0) * 40ms + 0.35s) both; }
-@media (hover: hover) { .card:hover .fixed .pulse, .featured:hover .fixed .pulse { animation: pulse var(--run, 1s) cubic-bezier(0.45, 0, 0.25, 1) 0.35s both; } }
-@media (hover: hover) { .card:hover, .index a:hover, .featured:hover { --now: 1; --order: 0 !important; } }
-.card:focus-visible, .index a:focus-visible { --now: 1; --order: 0 !important; }
+.to-fault:checked ~ * .fault .pulse, .to-fixed:checked ~ * .fixed .pulse, .lost .pulse { animation: pulse var(--run, 1s) cubic-bezier(0.45, 0, 0.25, 1) calc(var(--order, 0) * 40ms + 0.35s) both; }
 /* Two lines share one place, so nothing moves when the state changes. */
 .swap { display: grid; }
 .swap > * { grid-area: 1 / 1; }
@@ -199,8 +201,6 @@ html:not(.ready) * { transition: none !important; }
 /* Screen readers get only the text that is showing. */
 .to-fixed:checked ~ .swap > :first-child, .to-fixed:checked ~ * .swap > :first-child { visibility: hidden; }
 .to-fixed:checked ~ .swap > :last-child, .to-fixed:checked ~ * .swap > :last-child { visibility: visible; }
-@media (hover: hover) { .card:hover .swap > :last-child, .featured:hover .swap > :last-child { visibility: visible; } }
-.card:focus-visible .swap > :last-child { visibility: visible; }
 .card .swap { margin-top: 8px; }
 /* The switch and its explanation share a row. A floated legend can sit in it. */
 .flip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -208,17 +208,12 @@ html:not(.ready) * { transition: none !important; }
 .states.flip label { margin: 0; }
 .flip > :not(legend, input, label) { order: 2; width: 100%; }
 .flip .grid { margin-top: 16px; }
-.flip .grid + .grid { margin-top: 56px; }
 .top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 1px solid var(--edge); }
 /* The header line appears once the page scrolls, where the browser can do that. */
 @supports (animation-timeline: scroll()) {
   .top::after { opacity: 0; animation-name: line-in; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 0 64px; }
   @keyframes line-in { to { opacity: 1; } }
 }
-.rule { margin-top: 24px; padding-left: 16px; border-left: 2px solid var(--bad); transition: border-color 0.2s 0.1s; }
-.to-fixed:checked ~ * .rule { border-color: var(--good); }
-@media (hover: hover) { .featured:hover .rule { border-color: var(--good); } }
-.rule code { margin-top: 4px; font: 400 var(--size-6) / 1.6 var(--mono); overflow-wrap: anywhere; }
 .pill.all { margin-top: 48px; }
 .lost { margin-top: 48px; }
 .lost .cover { max-width: 720px; }
@@ -227,13 +222,9 @@ html:not(.ready) * { transition: none !important; }
 .card h3 { margin-top: 16px; }
 .card p { margin-top: 8px; }
 .card .meta { margin-top: 12px; }
-.card.large h3 { font-size: var(--size-3); line-height: 1.2; letter-spacing: -0.02em; margin-top: 20px; }
-.card.large p { max-width: 62ch; }
 .grid { display: grid; gap: 48px var(--gap); }
 .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.lead-grid { grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr); }
-.stack { display: grid; gap: 40px; align-content: start; }
 .head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
 .section > h2, .section .head h2 { font-size: var(--size-2); line-height: 1.12; }
 #work .head { margin-bottom: 0; }
@@ -248,15 +239,15 @@ html:not(.ready) * { transition: none !important; }
 .facts dd { margin-top: 4px; line-height: 1.45; max-width: 30ch; }
 
 /* Homepage */
-.hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px 64px; align-items: center; padding-top: 56px; }
-.hero h1 { max-width: 17em; }
-.hero .intro { max-width: 40em; margin: 24px 0 32px; color: var(--dim); }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 256px; gap: 40px 80px; align-items: center; padding-top: 64px; }
+.hero h1 { max-width: 11em; }
+.hero .intro { max-width: 34em; margin: 24px 0 32px; color: var(--soft); font-size: var(--size-4); line-height: 1.5; }
+.hero .held { margin-top: 24px; }
 /* A hairline edge, and a fade that settles the coat into the page. */
 .portrait div { position: relative; overflow: hidden; border-radius: var(--radius); }
 .portrait img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 22%; }
 .portrait div::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--edge); border-radius: inherit; background: linear-gradient(transparent 62%, rgb(0 0 0 / 0.6)); }
 .portrait figcaption { margin-top: 12px; }
-.home-facts { padding-top: 56px; }
 
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.15fr); gap: 24px var(--gap); }
 .split h3 + p { margin-top: 8px; }
@@ -264,9 +255,8 @@ html:not(.ready) * { transition: none !important; }
 .rows > li:last-child { border-bottom: 1px solid var(--line); }
 .job .rows { margin-top: 32px; }
 .employer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px var(--gap); }
-.employer h3 { font-size: var(--size-3); line-height: 1.2; letter-spacing: -0.02em; }
-.employer p.dim { margin-top: 4px; }
-.employer .role { padding-top: 5px; font-weight: 500; }
+.employer { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+.employer h3 + p { margin-top: 4px; }
 /* The three parts of the job as one panel, divided by hairlines. */
 .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 32px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); box-shadow: var(--lit); }
 .pillars > li { padding: 24px; }
@@ -296,10 +286,7 @@ html:not(.ready) * { transition: none !important; }
 .skills th:first-child { width: 45%; }
 .skills td:last-child { padding-right: 0; }
 .skills li + li { margin-top: 12px; }
-.skillset h3 + * { margin-top: 16px; }
-.skillset * + h3 { margin-top: 56px; }
-.onsite { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
-.onsite li { padding: 14px 0; border-top: 1px solid var(--line); }
+.skillset p + * { margin-top: 32px; }
 .contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px var(--gap); align-items: start; }
 .contact h2 { font-size: var(--size-2); line-height: 1.12; max-width: 12em; }
 .contact .intro { margin-top: 24px; }
@@ -337,6 +324,24 @@ html:not(.ready) * { transition: none !important; }
 .case:not(.lab) .facts > div { padding: 14px 0; }
 .case:not(.lab) .facts > div:last-child { border-bottom: 1px solid var(--line); }
 .case .lede, .page .lede { font-size: var(--size-4); line-height: 1.5; max-width: 42em; }
+
+/* The Windows lab on the homepage */
+.lead-case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 32px 64px; align-items: center; }
+.lead-case h2 + p { margin-top: 24px; color: var(--soft); }
+.lead-case h3.small { margin-top: 32px; font-weight: 400; }
+.lead-case blockquote { margin: 8px 0 0; padding-left: 16px; border-left: 2px solid var(--line); color: var(--soft); }
+.lead-case .pill { margin-top: 32px; }
+.panel { border: 1px solid var(--edge); border-radius: 16px; background: var(--panel); box-shadow: var(--lit); overflow: hidden; }
+.results { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.results th, .results td { padding: 20px 12px 20px 0; border-bottom: 1px solid var(--edge); text-align: left; vertical-align: middle; font-weight: 400; }
+.results tr > :first-child { width: 28%; padding-left: 24px; }
+.results thead th { padding-block: 16px; color: var(--dim); font-size: var(--size-6); line-height: 1.4; }
+.results td > span { display: flex; align-items: center; gap: 6px; }
+.results .is-normal { color: var(--dim); }
+.results .is-failed, .results .is-changed { color: var(--bad); }
+.results .fixed { color: var(--good); }
+.panel .sources { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding: 16px 24px; }
+.panel .sources ul { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 
 /* Case body */
 .body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 669px) minmax(0, 1fr); gap: var(--gap); padding-top: clamp(64px, 7vw, 96px); }
@@ -459,13 +464,20 @@ details[open] .closed, details:not([open]) .opened { display: none; }
 .path .is-normal, .path .is-unknown { color: var(--dim); }
 .path .is-failed, .path .is-changed { color: var(--bad); }
 .fixed .path .is-changed, .fixed .path .icon.is-normal { color: var(--good); }
-.readout { grid-column: 1 / -1; border-top: 1px solid var(--edge); background: #080809; }
-.readout > * { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 24px; align-items: center; padding: 12px 10px 12px 24px; box-shadow: inset 2px 0 #8a8a8e; }
+.readout { container-type: inline-size; grid-column: 1 / -1; border-top: 1px solid var(--edge); background: #080809; }
+/* The output has its own row, with the record names and Copy under it. They
+   move beside it only when the frame is wide enough for all three. */
+.readout > * { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; padding: 16px 12px 12px 24px; box-shadow: inset 2px 0 #8a8a8e; }
+.readout ul { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .readout > .fault { box-shadow: inset 2px 0 var(--bad); }
 .readout > .fixed { box-shadow: inset 2px 0 var(--good); }
-.readout pre { padding: 0; border: 0; background: none; box-shadow: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.readout pre { grid-column: 1 / -1; padding: 0; border: 0; background: none; box-shadow: none; white-space: pre-wrap; overflow-wrap: anywhere; }
 .readout code span { display: block; padding-left: 2ch; text-indent: -2ch; }
-.readout code:has(> :nth-child(3)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+@container (min-width: 860px) {
+  .readout > * { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .readout pre { grid-column: auto; }
+  .readout ul { flex-direction: column; }
+}
 .readout .part::before, .readout .part::after { content: "\2026"; color: var(--dim); }
 /* Copy blurs into Copied instead of jumping. The button needs the script. */
 .grab { display: inline-grid; }
@@ -493,8 +505,9 @@ html:not(.ready) .grab { visibility: hidden; }
 .index li { border-top: 1px solid var(--line); }
 .index li:last-child { border-bottom: 1px solid var(--line); }
 .index a { display: grid; grid-template-columns: 144px minmax(0, 2fr) minmax(0, 1fr) 128px; gap: 24px; align-items: center; padding: 16px 0; }
-.index h3 { text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color 0.2s; }
-@media (hover: hover) { .index a:hover h3 { text-decoration-color: currentColor; } }
+.index h3, .card h3 { text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color 0.2s; }
+.index a:focus-visible h3, .card:focus-visible h3 { text-decoration-color: currentColor; }
+@media (hover: hover) { .index a:hover h3, .card:hover h3 { text-decoration-color: currentColor; } }
 .index .summary { margin-top: 4px; max-width: 62ch; }
 .index .kind { text-align: right; }
 #area-networking:checked ~ .index li:not([data-area="networking"]),
@@ -518,7 +531,7 @@ html:not(.ready) .grab { visibility: hidden; }
   .case:not(.lab) .facts > div:last-child { border-bottom: 0; }
 }
 @media (max-width: 860px) {
-  .lead-grid, .split, .contact { grid-template-columns: minmax(0, 1fr); }
+  .lead-case, .split, .contact { grid-template-columns: minmax(0, 1fr); }
   .hero { grid-template-columns: minmax(0, 1fr) 220px; gap: 32px 40px; }
   .index a { grid-template-columns: 112px minmax(0, 1fr) 96px; }
   .index .tools { grid-area: 2 / 2 / auto / 4; margin-top: -16px; }
@@ -529,7 +542,6 @@ html:not(.ready) .grab { visibility: hidden; }
   .rail { order: 1; border: 0; border-top: 1px solid var(--edge); }
   .pillars { grid-template-columns: minmax(0, 1fr); }
   .pillars > li + li { border: 0; border-top: 1px solid var(--edge); }
-  .lead-grid .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
   .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flip .three, .more .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -540,7 +552,7 @@ html:not(.ready) .grab { visibility: hidden; }
   .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 20px; }
   .portrait { order: -1; display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: end; }
   .portrait figcaption { margin: 0; max-width: 24ch; }
-  .hero .intro { margin: 16px 0 24px; }
+  .hero .intro { margin: 16px 0 24px; font-size: var(--size-5); line-height: 1.55; }
   .cover.wide svg { aspect-ratio: 16 / 9; }
   .case .lede { font-size: var(--size-5); }
 }
@@ -560,15 +572,17 @@ html:not(.ready) .grab { visibility: hidden; }
   .bench[style*=":2"] label:nth-of-type(even) { margin-right: 8px; }
   .bench label::before { margin-right: 6px; }
   .rail > * { padding: 16px; }
-  .readout > * { grid-template-columns: minmax(0, 1fr) auto; padding: 14px 12px 12px 16px; }
-  .readout pre { grid-column: 1 / -1; }
-  .readout code:has(> :nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
-  .employer { grid-template-columns: minmax(0, 1fr); }
+  .readout > * { padding: 14px 12px 12px 16px; }
+  .employer { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .results th, .results td { padding: 16px 8px 16px 0; font-size: var(--size-6); line-height: 1.4; }
+  .results tr > :first-child { width: 25%; padding-left: 16px; }
+  .results .icon { display: none; }
+  .panel .sources { padding: 12px 16px; }
   .pillars > li { padding: 20px 16px; }
   .top .name { margin-right: auto; }
   .top .bar { display: none; }
   .menu { display: block; margin-right: -12px; }
-  html:has(.menu[open]) { overflow: hidden; }
+  html.ready:has(.menu[open]) { overflow: hidden; }
   /* Buttons share the full width: the first of three gets its own row. */
   .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .row .pill { padding: 0 8px; }
@@ -581,21 +595,20 @@ html:not(.ready) .grab { visibility: hidden; }
   .skills tbody tr:last-child { border-bottom: 1px solid var(--line); }
   .skills tbody th:first-child, .skills tbody td, .skills tbody tr:last-child > * { width: auto; padding: 0; border: 0; }
   .skills tbody th { font-weight: 500; }
-  .onsite { grid-template-columns: minmax(0, 1fr); }
-  .two, .three, .flip .three, .more .three, .lead-grid .stack { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .two, .three, .flip .three, .more .three { grid-template-columns: minmax(0, 1fr); gap: 40px; }
   /* Smaller projects become short rows, so the page is quicker to get through. */
-  .stack, .flip .three, .more .grid { gap: 24px !important; }
-  .stack .card, .three .card, .more .card { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 16px; grid-template-rows: auto auto 1fr; }
-  .lead-grid + .three { margin-top: 24px !important; }
-  .stack .cover, .three .cover, .more .cover { grid-row: 1 / span 3; align-self: start; }
-  .stack .card h3, .three .card h3, .more .card h3 { margin-top: 0; }
-  .stack .card .meta, .three .card .meta, .more .card .meta, .stack .swap, .three .swap { margin-top: 4px; }
+  .flip .three, .more .grid { gap: 24px !important; }
+  .three .card, .more .card { display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 16px; grid-template-rows: auto auto 1fr; }
+  .three .cover, .more .cover { grid-row: 1 / span 3; align-self: start; }
+  .three .card h3, .more .card h3 { margin-top: 0; }
+  .three .card .meta, .more .card .meta, .three .swap { margin-top: 4px; }
   .index a { grid-template-columns: 88px minmax(0, 1fr); gap: 4px 16px; }
-  .index .cover { grid-row: 1 / span 3; }
-  .index .summary { display: none; }
-  .index .tools, .index .kind { grid-area: auto / 2; margin: 0; text-align: left; }
+  .index .cover { grid-row: 1 / span 2; }
+  /* The result matters more here than the area, which the filter also shows. */
+  .index .summary { font-size: var(--size-6); line-height: 1.5; }
+  .index .kind { display: none; }
+  .index .tools { grid-area: auto / 2; margin: 0; }
   .head { align-items: start; }
-  .home-facts { padding-top: 48px; }
   .creds > div { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .certs > li { grid-template-columns: 76px minmax(0, 1fr); gap: 16px; }
   .certs .comptia { height: 15px; margin-top: 5px; }
@@ -626,7 +639,7 @@ html:not(.ready) .grab { visibility: hidden; }
 /* Larger targets for fingers. */
 @media (pointer: coarse), (max-width: 560px) {
   .skills li + li { margin-top: 0; }
-  .skills a, .record .from a, .shot figcaption a, .readout a, .points a, .resume .rows a, .head > a, .form .dim > .link { display: inline-flex; align-items: center; min-height: 44px; }
+  .skills a, .record .from a, .shot figcaption a, .readout a, .panel .sources a, .points a, .resume .rows a, .head > a, .form .dim > .link { display: inline-flex; align-items: center; min-height: 44px; }
   .record .from { align-items: center; margin-top: 10px; }
   .shot figcaption { align-items: center; padding-block: 2px; }
   .resume .rows > li { padding-block: 4px 14px; }

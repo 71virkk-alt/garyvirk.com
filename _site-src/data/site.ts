@@ -92,11 +92,11 @@ export const skills: Skill[] = [
   { name: "Microsoft Office and software support", onSite: true },
   { name: "Peripheral setup and replacement", onSite: true },
   { name: "ServiceNow tickets, notes, and escalations", onSite: true },
-  { name: "Wired and Wi-Fi connectivity", onSite: true, labs: ["windows-endpoint-readiness"] },
+  { name: "Wired and Wi-Fi connectivity", onSite: true },
   { name: "DNS and DHCP", labs: ["windows-endpoint-readiness", "dhcp-failure-isolation"] },
   { name: "Cisco access lists and 802.1Q", labs: ["network-access-control"] },
   { name: "Packet capture with TShark and tcpdump", labs: ["packet-triage-library", "dhcp-failure-isolation"] },
-  { name: "PowerShell", labs: ["windows-endpoint-readiness"] },
+  { name: "Windows IP settings and PowerShell", labs: ["windows-endpoint-readiness"] },
   { name: "Python and Nmap", labs: ["network-inventory-drift"] },
   { name: "File shares and permissions", labs: ["smb-share-access"] },
   { name: "HTTPS certificates, Nginx, and SSH", labs: ["tls-service-trust", "reverse-proxy-path", "ssh-access-permissions"] }

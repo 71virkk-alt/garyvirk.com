@@ -1,0 +1,63 @@
+---
+// The Windows lab told in full on the homepage. The table is built from the same
+// recorded results as the lab page, so the two cannot disagree.
+import StatusIcon from "./StatusIcon.astro";
+import { bench } from "../data/bench";
+import { getCopy, leadLab } from "../data/case-copy";
+import { publicProjects } from "../data/projects";
+
+const view = publicProjects.find((project) => project.slug === leadLab)?.visualization;
+if (!view) throw new Error("The homepage lab has no recorded states.");
+const columns = [
+  { id: "dns-fault", name: "Wrong DNS server" },
+  { id: "wrong-network", name: "Wrong IP address" },
+  { id: "retest", name: "After each fix" }
+];
+const rows = [
+  { id: "gateway", name: "Gateway" },
+  { id: "dns", name: "Name lookup" },
+  { id: "tcp", name: "Port 8443, by IP address" }
+];
+const resultOf = (state: string, check: string) => {
+  const result = view.states.find((item) => item.id === state)?.checks[check];
+  if (!result) throw new Error(`No ${check} result for ${state}`);
+  return result;
+};
+const records = columns.flatMap((column) => bench[leadLab]?.[column.id] ?? []);
+---
+
+<section class="wrap section lead-case" aria-labelledby="case-title">
+  <div>
+    <h2 id="case-title">{getCopy(leadLab).title}</h2>
+    <p>
+      In my Windows 11 lab, the service name failed to resolve in both tests. I checked port 8443 by IP address to see
+      if I could still reach the service.
+    </p>
+    <h3 class="small dim">How I would write the ticket for the DNS fault</h3>
+    <blockquote>
+      The gateway replied and I could reach the service by IP address on TCP 8443. The name lookup failed. I restored the
+      DNS setting, then confirmed the name resolved and the port still answered.
+    </blockquote>
+    <a class="pill" href={`/work/${leadLab}.html`}>Read the full lab</a>
+  </div>
+  <div class="panel">
+    <table class="results">
+      <thead><tr><td></td>{columns.map((column) => <th scope="col">{column.name}</th>)}</tr></thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row">{row.name}</th>
+            {columns.map((column) => {
+              const [status, says] = resultOf(column.id, row.id);
+              return <td class:list={[`is-${status}`, { fixed: column.id === "retest" }]}><span><StatusIcon status={status} />{says}</span></td>;
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <div class="sources small dim">
+      <p>Summary of four saved transcripts</p>
+      <ul>{records.map(({ file, name }) => <li><a class="link" href={file}>{name.replace(" transcript", "")}</a></li>)}</ul>
+    </div>
+  </div>
+</section>

@@ -55,7 +55,7 @@ const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).fi
         <header>
           <h1><Title text={copy.title} /></h1>
           <p class="lede">{copy.lede}</p>
-          <p class="meta small dim">{guide ? "Deskside playbook" : "Executed lab"}, {copy.area.toLowerCase()}. {copy.tools}.</p>
+          <p class="meta small dim">{guide ? "Support playbook" : "Lab"}, {copy.area.toLowerCase()}. {copy.tools}.</p>
         </header>
         {project.visualization
           ? <Workbench slug={project.slug} view={project.visualization} />
@@ -83,13 +83,13 @@ const next = [1, 2, 3].map((step) => siblings[(at + step) % siblings.length]).fi
                     <article class="record" id={item ? `evidence-${item.id}` : undefined}>
                       <h3>{note.title}</h3>
                       <dl class="pairs">
-                        <div><dt>What the user saw</dt><dd>{note.symptom}</dd></div>
+                        <div><dt>Symptom</dt><dd>{note.symptom}</dd></div>
                         <div><dt>In the capture</dt><dd>{note.evidence}</dd></div>
                         <div><dt>After the change</dt><dd>{note.result}</dd></div>
                         <div><dt>Out of scope</dt><dd>{note.limitation}</dd></div>
                       </dl>
                       {item?.excerpt && <Output id={item.id} text={item.excerpt} />}
-                      {item?.download && <p class="from small dim"><span>Prepared from the lab records</span><a class="link" href={item.download}>Open the full record</a></p>}
+                      {item?.download && <p class="from small dim"><span>Summary of the lab record</span><a class="link" href={item.download}>Open the full record<span class="hidden"> for {note.title}</span></a></p>}
                     </article>
                   );
                 })}

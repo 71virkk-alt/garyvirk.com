@@ -2,17 +2,14 @@
 import { getCopy } from "../data/case-copy";
 import { skills } from "../data/site";
 
-const onSite = skills.filter((skill) => skill.onSite);
 const inLabs = skills.filter((skill) => skill.labs?.length);
 ---
 
 <div class="skillset">
-  <h3>On site at Cummins</h3>
-  <ul class="onsite">{onSite.map((skill) => <li>{skill.name}</li>)}</ul>
-  <h3 id="lab-skills">In my labs</h3>
-  <table class="skills" aria-labelledby="lab-skills">
+  <p class="dim">My day-to-day support skills are listed under <a class="link" href="#experience">Experience</a>. These are the ones I practised in my labs.</p>
+  <table class="skills" aria-labelledby="skills-title">
     <thead>
-      <tr><th scope="col">Skill</th><th scope="col">Where to see it</th></tr>
+      <tr><th scope="col">Skill</th><th scope="col">Lab</th></tr>
     </thead>
     <tbody>
       {inLabs.map((skill) => (

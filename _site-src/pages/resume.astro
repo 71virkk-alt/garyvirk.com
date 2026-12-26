@@ -6,7 +6,7 @@ import { education, experience, profile, resumePdf } from "../data/site";
 
 const job = experience[0];
 const school = education[0];
-const labs = ["network-access-control", "windows-endpoint-readiness", "dhcp-failure-isolation", "smb-share-access", "endpoint-deployment-rollback"];
+const labs = ["windows-endpoint-readiness", "network-access-control", "dhcp-failure-isolation", "smb-share-access", "endpoint-deployment-rollback"];
 const skillGroups = [
   { name: "Endpoints", items: "Windows, Microsoft Office, imaging and deployment, Dell laptops, desktops, and workstations, peripherals" },
   { name: "Networking", items: "TCP/IP, DNS, DHCP, VLANs, routing and switching, Cisco access lists, Wi-Fi, packet capture" },
@@ -26,7 +26,9 @@ const skillGroups = [
     <div class="wrap open">
       <h1>Gary Virk</h1>
       <p class="lede">{profile.role}, {profile.shortLocation}</p>
-      <p class="print-only">{profile.email}, garyvirk.com, linkedin.com/in/gary-virk</p>
+      <p class="print-only">
+        <a href={`mailto:${profile.email}`}>{profile.email}</a>, <a href="https://garyvirk.com/">garyvirk.com</a>, <a href={profile.linkedin}>linkedin.com/in/gary-virk</a>
+      </p>
       <div class="row">
         <a class="pill solid" href={resumePdf} download>Download PDF</a>
         <button class="pill" type="button" data-print>Print</button>

@@ -27,11 +27,15 @@ Each lab page opens with a workbench (`_site-src/components/Workbench.astro`).
 One set of radio buttons moves the drawing, the checkpoints, and the output
 together, with or without JavaScript. The output lines are kept in
 `_site-src/data/bench.ts`, and the checks fail if a line is not in the published
-file it links to.
+file it links to. `scripts/lab-results.mjs` reads the published files and works
+out what every checkpoint should say, and the checks fail if a page says
+anything else. Text labelled "Captured in the lab" must be word for word in its
+record. All other excerpts are labelled as summaries.
 
 `gary-virk-resume.pdf` is printed from the resume page. After changing the
 resume, run `pnpm build && pnpm resume:pdf && pnpm build`. The checks fail if
-the PDF no longer matches the page.
+the PDF no longer matches the page, or if one of its links does not point to the
+live site.
 
 Page wording is kept in `_site-src/data/case-copy.ts`. The evidence behind it,
 including claims, artifacts, checksums, and limits, is kept in
